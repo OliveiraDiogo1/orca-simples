@@ -5,6 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Plus, Trash2, FileText, Download } from "lucide-react";
+import { exportBudgetToPDF } from "@/utils/pdfExport";
+import { useToast } from "@/hooks/use-toast";
 
 interface BudgetItem {
   id: string;
@@ -13,7 +15,12 @@ interface BudgetItem {
   unitPrice: number;
 }
 
-const CreateBudget = () => {
+interface CreateBudgetProps {
+  logo?: string | null;
+}
+
+const CreateBudget = ({ logo }: CreateBudgetProps) => {
+  const { toast } = useToast();
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [notes, setNotes] = useState("");
@@ -46,9 +53,46 @@ const CreateBudget = () => {
     return items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
   };
 
-  const handleExport = () => {
-    // Exportar orçamento - será implementado
-    console.log("Exportar orçamento:", { clientName, clientEmail, notes, items });
+  const handleExport = async () => {
+    if (!clientName.trim()) {
+      toast({
+        title: "Nome obrigatório",
+        description: "Por favor, preencha o nome do cliente.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const hasValidItems = items.some(item => item.description.trim() && item.unitPrice > 0);
+    if (!hasValidItems) {
+      toast({
+        title: "Itens obrigatórios",
+        description: "Adicione pelo menos um item com descrição e preço.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      await exportBudgetToPDF({
+        clientName,
+        clientEmail,
+        notes,
+        items: items.filter(item => item.description.trim()),
+        logo
+      });
+      
+      toast({
+        title: "PDF exportado!",
+        description: "O orçamento foi exportado com sucesso."
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao exportar",
+        description: "Não foi possível exportar o PDF.",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
@@ -74,7 +118,7 @@ const CreateBudget = () => {
               </CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="client-name">Nome do Cliente</Label>
+                  <Label htmlFor="client-name">Nome do Cliente *</Label>
                   <Input
                     id="client-name"
                     placeholder="Nome completo"
@@ -102,7 +146,7 @@ const CreateBudget = () => {
                 <CardDescription>Adicione os produtos ou serviços</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {items.map((item, index) => (
+                {items.map((item) => (
                   <div
                     key={item.id}
                     className="grid gap-4 rounded-lg border border-border p-4 sm:grid-cols-12"
@@ -189,9 +233,6 @@ const CreateBudget = () => {
 
             {/* Actions */}
             <div className="flex flex-col gap-4 sm:flex-row sm:justify-end">
-              <Button variant="outline" size="lg">
-                Guardar Rascunho
-              </Button>
               <Button size="lg" onClick={handleExport}>
                 <Download className="mr-2 h-4 w-4" />
                 Exportar PDF
