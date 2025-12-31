@@ -1,73 +1,225 @@
-# Welcome to your Lovable project
+# 📊 Orça Simples - Gestor de Orçamentos
 
-## Project info
+Uma aplicação web intuitiva para criar e gerir orçamentos profissionais com facilidade.
 
-**URL**: https://lovable.dev/projects/19393780-b564-40e2-94c2-7fc39c440409
+## ✨ Características
 
-## How can I edit this code?
+- **Autenticação Segura**: Registo e login com segurança
+- **Dashboard Intuitivo**: Visualize seus orçamentos rapidamente
+- **Criar Orçamentos**: Interface simples para criar orçamentos profissionais
+- **Armazenamento em Nuvem**: Todos os dados salvos no Supabase
+- **Logo da Empresa**: Adicione a logo da sua empresa aos orçamentos
+- **Gestão de Perfil**: Altere suas informações e palavra-passe
+- **Responsivo**: Funciona em desktop e dispositivos móveis
 
-There are several ways of editing your application.
+## 🚀 Início Rápido
 
-**Use Lovable**
+### Pré-requisitos
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/19393780-b564-40e2-94c2-7fc39c440409) and start prompting.
+- Node.js 16+
+- npm ou yarn
 
-Changes made via Lovable will be committed automatically to this repo.
+### 1. Instalação
 
-**Use your preferred IDE**
+```bash
+# Instale as dependências
+npm install
+```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### 2. Configuração do Supabase
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+#### Crie uma conta no Supabase
 
-Follow these steps:
+1. Vá para [https://supabase.com](https://supabase.com)
+2. Clique em "Sign up"
+3. Crie um novo projeto
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+#### Configure as tabelas
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Execute os seguintes comandos SQL no painel do Supabase (SQL Editor):
 
-# Step 3: Install the necessary dependencies.
-npm i
+```sql
+-- Tabela de perfis de utilizadores
+create table user_profiles (
+  id uuid primary key references auth.users on delete cascade,
+  full_name text,
+  company_name text,
+  email text,
+  logo_url text,
+  created_at timestamp default now()
+);
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+-- Tabela de orçamentos
+create table orcamentos (
+  id uuid default uuid_generate_v4() primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  client_name text not null,
+  client_email text,
+  client_phone text,
+  items jsonb not null,
+  notes text,
+  total decimal(10, 2) not null,
+  status text default 'pending',
+  created_at timestamp default now(),
+  updated_at timestamp default now()
+);
+
+-- Criar bucket para logos
+insert into storage.buckets (id, name, public) values ('company-logos', 'company-logos', true);
+
+-- Política de acesso para logos
+create policy "Users can upload their own logo"
+on storage.objects
+for insert
+with check (
+  bucket_id = 'company-logos' AND
+  auth.uid() = owner
+);
+
+create policy "Users can view their own logo"
+on storage.objects
+for select
+with check (
+  bucket_id = 'company-logos' AND
+  auth.uid() = owner
+);
+```
+
+#### Copie as credenciais
+
+1. Vá para "Settings" → "API"
+2. Copie a **Project URL** e a **Anon Key**
+3. Crie um arquivo `.env.local` na raiz do projeto:
+
+```env
+VITE_SUPABASE_URL=sua_project_url
+VITE_SUPABASE_ANON_KEY=sua_anon_key
+```
+
+### 3. Iniciar o servidor de desenvolvimento
+
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+A aplicação estará disponível em `http://localhost:5173`
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 📁 Estrutura do Projeto
 
-**Use GitHub Codespaces**
+```
+orca-simples-pai/
+├── src/
+│   ├── components/       # Componentes reutilizáveis
+│   ├── pages/           # Páginas da aplicação
+│   │   ├── Home.vue     # Landing page
+│   │   ├── Login.vue    # Página de login
+│   │   ├── Register.vue # Página de registo
+│   │   ├── Dashboard.vue # Dashboard principal
+│   │   ├── Orcamentos.vue # Lista de orçamentos
+│   │   ├── NovoOrcamento.vue # Criar novo orçamento
+│   │   ├── VerOrcamento.vue  # Visualizar orçamento
+│   │   └── Perfil.vue   # Perfil do utilizador
+│   ├── router/          # Configuração de rotas
+│   ├── lib/             # Utilitários e configurações
+│   ├── App.vue          # Componente raiz
+│   ├── main.js          # Entrada da aplicação
+│   └── style.css        # Estilos globais
+├── public/              # Arquivos estáticos
+├── index.html           # HTML principal
+├── package.json         # Dependências do projeto
+├── vite.config.js       # Configuração do Vite
+├── tailwind.config.js   # Configuração do Tailwind CSS
+├── postcss.config.js    # Configuração do PostCSS
+└── .env.example         # Exemplo de variáveis de ambiente
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## 🔑 Funcionalidades Principais
 
-## What technologies are used for this project?
+### 📝 Autenticação
+- **Registo**: Crie uma conta com email e palavra-passe
+- **Login**: Acesse sua conta
+- **Segurança**: Senhas armazenadas com segurança no Supabase
 
-This project is built with:
+### 💼 Gestão de Perfil
+- **Informações Pessoais**: Atualize seu nome e empresa
+- **Logo da Empresa**: Faça upload da logo da sua empresa
+- **Segurança**: Altere sua palavra-passe
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### 📊 Dashboard
+- **Resumo Rápido**: Veja estatísticas importantes
+- **Orçamentos Recentes**: Acesso rápido aos últimos orçamentos
+- **Ações Rápidas**: Crie novos orçamentos diretamente
 
-## How can I deploy this project?
+### 📄 Orçamentos
+- **Criar**: Crie orçamentos profissionais com múltiplos itens
+- **Visualizar**: Veja os detalhes completos
+- **Gerir**: Atualize o status (Pendente, Aprovado, Rejeitado, Completado)
+- **Eliminar**: Remova orçamentos quando necessário
+- **Pesquisar**: Procure orçamentos por cliente ou status
 
-Simply open [Lovable](https://lovable.dev/projects/19393780-b564-40e2-94c2-7fc39c440409) and click on Share -> Publish.
+## 🛠️ Tecnologias Utilizadas
 
-## Can I connect a custom domain to my Lovable project?
+- **Vue.js 3**: Framework JavaScript reativo
+- **Vite**: Ferramenta de build rápida
+- **Tailwind CSS**: Framework de CSS utilitário
+- **Supabase**: Backend como serviço (autenticação + base de dados)
+- **Vue Router**: Roteamento de aplicação única
 
-Yes, you can!
+## 📱 Responsividade
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+A aplicação é totalmente responsiva e funciona em:
+- Desktop (laptops e computadores)
+- Tablets
+- Dispositivos móveis
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## 🔒 Segurança
+
+- Autenticação segura com Supabase Auth
+- Senhas armazenadas com hash seguro
+- Proteção de rotas (redirecionamento automático para login)
+- CORS configurado
+- Dados armazenados na nuvem
+
+## 🚀 Deploy
+
+### Opção 1: Vercel (Recomendado)
+
+```bash
+# Instale o Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel
+```
+
+### Opção 2: Netlify
+
+```bash
+# Instale o Netlify CLI
+npm i -g netlify-cli
+
+# Deploy
+netlify deploy
+```
+
+## 📚 Próximas Melhorias
+
+- [ ] Geração de PDF dos orçamentos
+- [ ] Envio de orçamentos por email
+- [ ] Histórico de alterações
+- [ ] Integração com sistema de pagamentos
+- [ ] Modo escuro
+- [ ] Múltiplos idiomas
+- [ ] Relatórios e análises
+
+## 📞 Suporte
+
+Para dúvidas ou problemas, consulte a [documentação do Supabase](https://supabase.com/docs) ou [documentação do Vue.js](https://vuejs.org/).
+
+## 📄 Licença
+
+MIT License - sinta-se livre para usar este projeto
+
+---
+
+Desenvolvido com ❤️ para gestão de orçamentos simples e intuitiva.
