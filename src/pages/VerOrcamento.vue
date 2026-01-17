@@ -410,18 +410,18 @@ const downloadPDF = async () => {
       doc.setFontSize(14)
       doc.setFont('helvetica', 'bold')
       doc.setTextColor(40, 40, 40)
-      doc.text(userProfile.value.company_name, companyInfoX, companyInfoY)
+      doc.text(`Empresa: ${userProfile.value.company_name}`, companyInfoX, companyInfoY)
       companyInfoY += 7
     }
-    
+
     if (userProfile.value?.full_name) {
       doc.setFontSize(10)
       doc.setFont('helvetica', 'normal')
       doc.setTextColor(80, 80, 80)
-      doc.text(userProfile.value.full_name, companyInfoX, companyInfoY)
+      doc.text(`Nome: ${userProfile.value.full_name}`, companyInfoX, companyInfoY)
       companyInfoY += 6
     }
-    
+
     if (userProfile.value?.email) {
       doc.setFontSize(9)
       doc.setTextColor(100, 100, 100)
@@ -482,17 +482,17 @@ const downloadPDF = async () => {
     doc.setFontSize(9)
     doc.setFont('helvetica', 'normal')
     doc.setTextColor(60, 60, 60)
-    
+
     if (userProfile.value?.company_name) {
-      doc.text(userProfile.value.company_name, leftColX, deY)
+      doc.text(`Empresa: ${userProfile.value.company_name}`, leftColX, deY)
       deY += 5
     }
-    
+
     if (userProfile.value?.full_name) {
-      doc.text(userProfile.value.full_name, leftColX, deY)
+      doc.text(`Nome: ${userProfile.value.full_name}`, leftColX, deY)
       deY += 5
     }
-    
+
     if (userProfile.value?.email) {
       doc.text(userProfile.value.email, leftColX, deY)
       deY += 5
