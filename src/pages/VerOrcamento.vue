@@ -362,6 +362,7 @@ const downloadPDF = async () => {
     // --- LOGO NO TOPO ESQUERDO (tamanho original) ---
     let logoHeight = 0
     let logoWidth = 0
+    let logoY = yPos
     
     if (userProfile.value?.logo_url) {
       try {
@@ -377,8 +378,7 @@ const downloadPDF = async () => {
         logoHeight = imgHeight * scale
         
         // Adicionar logo no tamanho original (escalado se necessário)
-        doc.addImage(img, 'PNG', margin, yPos, logoWidth, logoHeight)
-        yPos += logoHeight + 10
+        doc.addImage(img, 'PNG', margin, logoY, logoWidth, logoHeight)
       } catch (err) {
         console.log('Logo não pôde ser carregado')
         logoHeight = 0
@@ -390,28 +390,77 @@ const downloadPDF = async () => {
       const logoBoxHeight = 50
       const logoBoxWidth = 80
       doc.setFillColor(60, 60, 60) // Cinza escuro
-      doc.rect(margin, yPos, logoBoxWidth, logoBoxHeight, 'F')
+      doc.rect(margin, logoY, logoBoxWidth, logoBoxHeight, 'F')
       doc.setTextColor(255, 255, 255)
       doc.setFontSize(12)
       doc.setFont('helvetica', 'bold')
       const companyText = userProfile.value?.company_name || userProfile.value?.full_name || 'EMPRESA'
       const textLines = doc.splitTextToSize(companyText, logoBoxWidth - 10)
-      doc.text(textLines, margin + 5, yPos + logoBoxHeight / 2, { align: 'left', baseline: 'middle' })
+      doc.text(textLines, margin + 5, logoY + logoBoxHeight / 2, { align: 'left', baseline: 'middle' })
       doc.setTextColor(0, 0, 0)
       logoHeight = logoBoxHeight
-      yPos += logoBoxHeight + 10
+      logoWidth = logoBoxWidth
     }
 
-    // --- INFORMAÇÕES TOPO DIREITO (Data e Total) ---
+    // --- INFORMAÇÕES DA EMPRESA AO LADO DO LOGO ---
+    const companyInfoX = margin + logoWidth + 15
+    let companyInfoY = logoY + 5
+    
+    if (userProfile.value?.company_name) {
+      doc.setFontSize(14)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(40, 40, 40)
+      doc.text(userProfile.value.company_name, companyInfoX, companyInfoY)
+      companyInfoY += 7
+    }
+    
+    if (userProfile.value?.full_name) {
+      doc.setFontSize(10)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(80, 80, 80)
+      doc.text(userProfile.value.full_name, companyInfoX, companyInfoY)
+      companyInfoY += 6
+    }
+    
+    if (userProfile.value?.email) {
+      doc.setFontSize(9)
+      doc.setTextColor(100, 100, 100)
+      doc.text(userProfile.value.email, companyInfoX, companyInfoY)
+    }
+
+    // --- NÚMERO DO ORÇAMENTO E DATA NO TOPO DIREITO ---
     const rightX = pageWidth - margin
-    const topRightY = margin
+    const topRightY = logoY
     
-    doc.setFontSize(9)
+    // Número do orçamento destacado
+    const orcamentoId = orcamento.value.id ? orcamento.value.id.substring(0, 8).toUpperCase() : '---'
+    doc.setFontSize(11)
     doc.setFont('helvetica', 'bold')
-    doc.text(`Data: ${formatDate(orcamento.value.created_at)}`, rightX, topRightY, { align: 'right' })
+    doc.setTextColor(40, 40, 40)
+    doc.text('ORÇAMENTO', rightX, topRightY, { align: 'right' })
     
-    const totalValue = Number(orcamento.value.total || 0).toFixed(2)
-    doc.text(`Custo Total: ${totalValue}€ + IVA`, rightX, topRightY + 6, { align: 'right' })
+    doc.setFontSize(10)
+    doc.setTextColor(60, 60, 60)
+    doc.text(`#${orcamentoId}`, rightX, topRightY + 6, { align: 'right' })
+    
+    // Data
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(100, 100, 100)
+    doc.text(`Data: ${formatDate(orcamento.value.created_at)}`, rightX, topRightY + 14, { align: 'right' })
+    
+    // Validade (opcional - 30 dias)
+    const validadeDate = new Date(orcamento.value.created_at)
+    validadeDate.setDate(validadeDate.getDate() + 30)
+    const validadeStr = validadeDate.toLocaleDateString('pt-PT', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    })
+    doc.text(`Válido até: ${validadeStr}`, rightX, topRightY + 20, { align: 'right' })
+
+    // Atualizar yPos após logo e informações
+    yPos = logoY + logoHeight + 20
 
     // --- SEÇÃO "DE:" E "PARA:" ---
     const leftColX = margin
@@ -419,50 +468,75 @@ const downloadPDF = async () => {
     let deY = yPos
     let paraY = yPos
 
+    // Linha divisória sutil
+    doc.setDrawColor(220, 220, 220)
+    doc.setLineWidth(0.5)
+    doc.line(margin, yPos - 5, pageWidth - margin, yPos - 5)
+
     // DE:
     doc.setFontSize(10)
     doc.setFont('helvetica', 'bold')
+    doc.setTextColor(40, 40, 40)
     doc.text('De:', leftColX, deY)
-    deY += 6
+    deY += 7
     doc.setFontSize(9)
     doc.setFont('helvetica', 'normal')
-    doc.text(userProfile.value?.full_name || '', leftColX, deY)
+    doc.setTextColor(60, 60, 60)
+    
+    if (userProfile.value?.company_name) {
+      doc.text(userProfile.value.company_name, leftColX, deY)
+      deY += 5
+    }
+    
+    if (userProfile.value?.full_name) {
+      doc.text(userProfile.value.full_name, leftColX, deY)
+      deY += 5
+    }
     
     if (userProfile.value?.email) {
-      deY += 5
       doc.text(userProfile.value.email, leftColX, deY)
+      deY += 5
     }
 
     // PARA:
     doc.setFontSize(10)
     doc.setFont('helvetica', 'bold')
+    doc.setTextColor(40, 40, 40)
     doc.text('Para:', rightColX, paraY)
-    paraY += 6
+    paraY += 7
     doc.setFontSize(9)
     doc.setFont('helvetica', 'normal')
+    doc.setTextColor(60, 60, 60)
+    
     doc.text(orcamento.value.client_name || '', rightColX, paraY)
+    paraY += 5
     
     if (orcamento.value.client_email) {
-      paraY += 5
       doc.text(orcamento.value.client_email, rightColX, paraY)
+      paraY += 5
+    }
+    
+    if (orcamento.value.client_phone) {
+      doc.text(orcamento.value.client_phone, rightColX, paraY)
+      paraY += 5
     }
     
     if (orcamento.value.client_address) {
-      paraY += 5
       doc.text(orcamento.value.client_address, rightColX, paraY)
+      paraY += 5
     }
     
     if (orcamento.value.client_postal_code) {
-      paraY += 5
       doc.text(orcamento.value.client_postal_code, rightColX, paraY)
+      paraY += 5
     }
 
     // Ajustar yPos para o maior dos dois lados
-    yPos = Math.max(deY, paraY) + 15
+    yPos = Math.max(deY, paraY) + 20
 
     // --- BARRA PRETA COM "DESCRIÇÃO" ---
-    doc.setFillColor(0, 0, 0)
-    const barHeight = 9
+    doc.setFillColor(40, 40, 40)
+    const barHeight = 10
     doc.rect(margin, yPos, pageWidth - margin * 2, barHeight, 'F')
     
     doc.setTextColor(255, 255, 255)
@@ -471,20 +545,29 @@ const downloadPDF = async () => {
     doc.text('Descrição', margin + 5, yPos + barHeight / 2, { baseline: 'middle' })
     doc.setTextColor(0, 0, 0)
     
-    yPos += barHeight + 12
+    yPos += barHeight + 10
 
     // --- ITENS ---
     if (isTotalMode.value) {
       // Modo Total - apenas descrições com bullets
-      orcamento.value.items.forEach((item) => {
+      orcamento.value.items.forEach((item, index) => {
         doc.setFontSize(9)
         doc.setFont('helvetica', 'normal')
+        doc.setTextColor(50, 50, 50)
         const lines = doc.splitTextToSize(`• ${item.description}`, pageWidth - margin * 2 - 10)
         doc.text(lines, margin + 5, yPos)
-        yPos += lines.length * 4.5 + 4
+        yPos += lines.length * 4.5 + 5
+        
+        // Linha divisória sutil entre itens
+        if (index < orcamento.value.items.length - 1) {
+          doc.setDrawColor(240, 240, 240)
+          doc.setLineWidth(0.3)
+          doc.line(margin + 5, yPos - 2, pageWidth - margin - 5, yPos - 2)
+          yPos += 3
+        }
       })
     } else {
-      // Modo normal - tabela profissional
+      // Modo normal - tabela profissional melhorada
       const tableHeaders = [['Descrição', 'Qtd', 'Preço Unit.', 'Total']]
       const tableRows = orcamento.value.items.map(item => [
         item.description,
@@ -497,17 +580,22 @@ const downloadPDF = async () => {
         startY: yPos,
         head: tableHeaders,
         body: tableRows,
-        theme: 'plain',
+        theme: 'striped',
         headStyles: {
-          fillColor: [0, 0, 0],
+          fillColor: [40, 40, 40],
           textColor: 255,
           fontStyle: 'bold',
           halign: 'left',
-          fontSize: 9
+          fontSize: 10,
+          cellPadding: 5
         },
         bodyStyles: {
           fontSize: 9,
-          textColor: [0, 0, 0]
+          textColor: [60, 60, 60],
+          cellPadding: 5
+        },
+        alternateRowStyles: {
+          fillColor: [250, 250, 250]
         },
         columnStyles: {
           0: { cellWidth: 'auto', halign: 'left' },
@@ -516,9 +604,9 @@ const downloadPDF = async () => {
           3: { cellWidth: 35, halign: 'right', fontStyle: 'bold' }
         },
         styles: {
-          cellPadding: 4,
+          cellPadding: 5,
           lineWidth: 0.1,
-          lineColor: [200, 200, 200]
+          lineColor: [220, 220, 220]
         },
         margin: { left: margin, right: margin },
         tableWidth: 'auto'
@@ -527,43 +615,72 @@ const downloadPDF = async () => {
       yPos = (doc.lastAutoTable?.finalY || yPos) + 15
     }
 
-    // --- TOTAL NO RODAPÉ ---
-    const totalText = `${totalValue}€ + IVA`
+    // --- TOTAIS ---
+    const totalValue = Number(orcamento.value.total || 0)
     
-    // Caixa preta pequena com "Total"
-    const totalBoxWidth = 28
-    const totalBoxHeight = 9
-    const totalBoxX = pageWidth - margin - totalBoxWidth - 70
-    doc.setFillColor(0, 0, 0)
-    doc.rect(totalBoxX, yPos - 1, totalBoxWidth, totalBoxHeight, 'F')
+    // Linha divisória antes dos totais
+    doc.setDrawColor(200, 200, 200)
+    doc.setLineWidth(0.5)
+    doc.line(margin, yPos, pageWidth - margin, yPos)
+    yPos += 12
+
+    // Caixa preta com "Total" e valor ao lado
+    const totalBoxWidth = 30
+    const totalBoxHeight = 10
+    const totalBoxX = pageWidth - margin - totalBoxWidth - 75
+    const totalBoxY = yPos
+    
+    // Caixa preta com "Total"
+    doc.setFillColor(40, 40, 40)
+    doc.rect(totalBoxX, totalBoxY, totalBoxWidth, totalBoxHeight, 'F')
     doc.setTextColor(255, 255, 255)
-    doc.setFontSize(9)
+    doc.setFontSize(10)
     doc.setFont('helvetica', 'bold')
-    doc.text('Total', totalBoxX + totalBoxWidth / 2, yPos + 3.5, { align: 'center', baseline: 'middle' })
+    doc.text('Total', totalBoxX + totalBoxWidth / 2, totalBoxY + totalBoxHeight / 2, { align: 'center', baseline: 'middle' })
     
-    // Valor total ao lado
+    // Valor total ao lado da caixa
     doc.setTextColor(0, 0, 0)
-    doc.setFontSize(11)
+    doc.setFontSize(12)
     doc.setFont('helvetica', 'bold')
-    doc.text(totalText, pageWidth - margin, yPos + 3.5, { align: 'right', baseline: 'middle' })
+    const totalText = `${totalValue.toFixed(2)}€ + IVA`
+    doc.text(totalText, pageWidth - margin, totalBoxY + totalBoxHeight / 2, { align: 'right', baseline: 'middle' })
     
-    yPos += 18
+    yPos += totalBoxHeight + 15
     
     // Barra preta final
-    doc.setFillColor(0, 0, 0)
-    doc.rect(margin, yPos, pageWidth - margin * 2, 2, 'F')
+    doc.setFillColor(40, 40, 40)
+    doc.rect(margin, yPos, pageWidth - margin * 2, 1.5, 'F')
+    yPos += 10
 
-    // --- OBSERVAÇÕES ---
+    // --- OBSERVAÇÕES / NOTAS ---
     if (orcamento.value.notes) {
-      yPos += 15
       doc.setFontSize(9)
-      doc.setFont('helvetica', 'italic')
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(40, 40, 40)
+      doc.text('Observações:', margin, yPos)
+      yPos += 7
+      
+      doc.setFontSize(9)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(60, 60, 60)
       const lines = doc.splitTextToSize(orcamento.value.notes, pageWidth - (margin * 2))
       doc.text(lines, margin, yPos)
+      yPos += lines.length * 5 + 10
     }
 
+    // --- RODAPÉ COM INFORMAÇÕES ADICIONAIS ---
+    const footerY = pageHeight - 25
+    doc.setFontSize(7)
+    doc.setFont('helvetica', 'italic')
+    doc.setTextColor(150, 150, 150)
+    
+    let footerText = 'Este orçamento é válido por 30 dias a partir da data de emissão.'
+    if (userProfile.value?.company_name) {
+      footerText += ` | ${userProfile.value.company_name}`
+    }
+    doc.text(footerText, pageWidth / 2, footerY, { align: 'center' })
+
     // --- SALVAR ---
-    const orcamentoId = orcamento.value.id ? orcamento.value.id.substring(0, 8).toUpperCase() : '---'
     const clientNameSafe = (orcamento.value.client_name || 'Cliente').replace(/[^a-z0-9]/gi, '_')
     const fileName = `Orcamento_${clientNameSafe}_${orcamentoId}.pdf`
     doc.save(fileName)
