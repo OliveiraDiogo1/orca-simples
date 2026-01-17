@@ -351,7 +351,6 @@ const deleteOrcamento = async () => {
 
 const downloadPDF = async () => {
   try {
-    // 2. Instanciar diretamente (o plugin autoTable já foi carregado no topo)
     const doc = new jsPDF()
     
     // Configurações
@@ -360,153 +359,210 @@ const downloadPDF = async () => {
     const margin = 20
     let yPos = margin
 
-    // --- LOGO ---
+    // --- LOGO E CABEÇALHO ESQUERDO ---
+    const logoSize = 50 // Logo maior
+    const logoBoxHeight = 60
+    const logoBoxWidth = 80
+    
+    // Caixa escura para logo (similar ao template)
+    doc.setFillColor(60, 60, 60) // Cinza escuro
+    doc.rect(margin, yPos, logoBoxWidth, logoBoxHeight, 'F')
+    
+    // Logo ou texto da empresa
     if (userProfile.value?.logo_url) {
       try {
         const img = await loadImage(userProfile.value.logo_url)
-        doc.addImage(img, 'PNG', margin, yPos, 30, 30)
-        yPos += 10
+        // Centralizar logo na caixa
+        const logoX = margin + (logoBoxWidth - logoSize) / 2
+        const logoY = yPos + (logoBoxHeight - logoSize) / 2
+        doc.addImage(img, 'PNG', logoX, logoY, logoSize, logoSize)
       } catch (err) {
-        console.log('Logo não pôde ser carregado')
+        console.log('Logo não pôde ser carregado, usando texto')
+        // Se não houver logo, mostrar texto
+        doc.setTextColor(255, 255, 255)
+        doc.setFontSize(14)
+        doc.setFont('helvetica', 'bold')
+        const companyText = userProfile.value?.company_name || userProfile.value?.full_name || 'EMPRESA'
+        const textLines = doc.splitTextToSize(companyText, logoBoxWidth - 10)
+        doc.text(textLines, margin + 5, yPos + logoBoxHeight / 2, { align: 'left', baseline: 'middle' })
+        doc.setTextColor(0, 0, 0)
       }
+    } else {
+      // Sem logo, mostrar texto na caixa
+      doc.setTextColor(255, 255, 255)
+      doc.setFontSize(14)
+      doc.setFont('helvetica', 'bold')
+      const companyText = userProfile.value?.company_name || userProfile.value?.full_name || 'EMPRESA'
+      const textLines = doc.splitTextToSize(companyText, logoBoxWidth - 10)
+      doc.text(textLines, margin + 5, yPos + logoBoxHeight / 2, { align: 'left', baseline: 'middle' })
+      doc.setTextColor(0, 0, 0)
     }
 
-    // --- CABEÇALHO ---
-    doc.setFontSize(18)
+    // --- INFORMAÇÕES TOPO DIREITO (Data e Total) ---
+    const rightX = pageWidth - margin
+    doc.setFontSize(10)
     doc.setFont('helvetica', 'bold')
-    doc.text(userProfile.value?.company_name || 'Empresa', pageWidth - margin, yPos, { align: 'right' })
+    doc.text(`Data: ${formatDate(orcamento.value.created_at)}`, rightX, yPos, { align: 'right' })
     
-    yPos += 7
+    yPos += 6
+    const totalValue = Number(orcamento.value.total || 0).toFixed(2)
+    doc.text(`Custo Total: ${totalValue}€ + IVA`, rightX, yPos, { align: 'right' })
+
+    yPos += logoBoxHeight - 6
+
+    // --- SEÇÃO "DE:" E "PARA:" ---
+    const leftColX = margin
+    const rightColX = pageWidth / 2 + 10
+    const colWidth = (pageWidth - margin * 2) / 2 - 10
+
+    // DE:
+    doc.setFontSize(11)
+    doc.setFont('helvetica', 'bold')
+    doc.text('De:', leftColX, yPos)
+    yPos += 6
     doc.setFontSize(10)
     doc.setFont('helvetica', 'normal')
-    doc.text(userProfile.value?.full_name || '', pageWidth - margin, yPos, { align: 'right' })
+    doc.text(userProfile.value?.full_name || '', leftColX, yPos)
     
-    if (userProfile.value?.email) {
+    // Construir endereço completo
+    const addressParts = []
+    if (userProfile.value?.email) addressParts.push(userProfile.value.email)
+    // Nota: endereço físico não está no perfil, mas podemos adicionar depois
+    
+    if (addressParts.length > 0) {
       yPos += 5
-      doc.text(userProfile.value.email, pageWidth - margin, yPos, { align: 'right' })
+      doc.text(addressParts[0], leftColX, yPos)
     }
 
-    yPos += 15
-
-    // --- TÍTULO ---
-    doc.setFontSize(16)
+    // PARA:
+    yPos -= (addressParts.length > 0 ? 5 : 0) + 6
+    doc.setFontSize(11)
     doc.setFont('helvetica', 'bold')
-    doc.text('ORÇAMENTO', margin, yPos)
-    
-    yPos += 7
+    doc.text('Para:', rightColX, yPos)
+    yPos += 6
     doc.setFontSize(10)
     doc.setFont('helvetica', 'normal')
-    // Verificação de segurança para o ID
-    const orcamentoId = orcamento.value.id ? orcamento.value.id.substring(0, 8).toUpperCase() : '---'
-    doc.text(`Nº ${orcamentoId}`, margin, yPos)
-    
-    yPos += 5
-    doc.text(`Data: ${formatDate(orcamento.value.created_at)}`, margin, yPos)
-
-    yPos += 15
-
-    // --- DADOS DO CLIENTE ---
-    doc.setFontSize(12)
-    doc.setFont('helvetica', 'bold')
-    doc.text('CLIENTE', margin, yPos)
-    
-    yPos += 7
-    doc.setFontSize(10)
-    doc.setFont('helvetica', 'normal')
-    doc.text(orcamento.value.client_name || '', margin, yPos)
+    doc.text(orcamento.value.client_name || '', rightColX, yPos)
     
     if (orcamento.value.client_email) {
       yPos += 5
-      doc.text(orcamento.value.client_email, margin, yPos)
-    }
-    
-    if (orcamento.value.client_phone) {
-      yPos += 5
-      doc.text(orcamento.value.client_phone, margin, yPos)
+      doc.text(orcamento.value.client_email, rightColX, yPos)
     }
     
     if (orcamento.value.client_address) {
       yPos += 5
-      doc.text(orcamento.value.client_address, margin, yPos)
+      doc.text(orcamento.value.client_address, rightColX, yPos)
     }
-
+    
     if (orcamento.value.client_postal_code) {
       yPos += 5
-      doc.text(orcamento.value.client_postal_code, margin, yPos)
+      doc.text(orcamento.value.client_postal_code, rightColX, yPos)
     }
 
-    yPos += 15
+    // Ajustar yPos para o maior dos dois lados
+    const deHeight = 6 + 6 + (addressParts.length > 0 ? 5 : 0)
+    const paraHeight = 6 + 6 + (orcamento.value.client_email ? 5 : 0) + 
+                      (orcamento.value.client_address ? 5 : 0) + 
+                      (orcamento.value.client_postal_code ? 5 : 0)
+    yPos = margin + logoBoxHeight + Math.max(deHeight, paraHeight) + 15
 
-    // --- TABELA ---
-    const tableHeaders = isTotalMode.value 
-      ? [['Descrição']]
-      : [['Descrição', 'Qtd', 'Preço Unit.', 'Total']]
+    // --- BARRA PRETA COM "DESCRIÇÃO" ---
+    doc.setFillColor(0, 0, 0) // Preto
+    const barHeight = 8
+    doc.rect(margin, yPos, pageWidth - margin * 2, barHeight, 'F')
+    
+    doc.setTextColor(255, 255, 255)
+    doc.setFontSize(12)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Descrição', margin + 5, yPos + barHeight / 2, { baseline: 'middle' })
+    doc.setTextColor(0, 0, 0)
+    
+    yPos += barHeight + 10
 
-    const tableRows = orcamento.value.items.map(item => {
-      if (isTotalMode.value) {
-        return [item.description]
-      }
-      return [
+    // --- ITENS ---
+    if (isTotalMode.value) {
+      // Modo Total - apenas descrições
+      orcamento.value.items.forEach((item, index) => {
+        doc.setFontSize(10)
+        doc.setFont('helvetica', 'normal')
+        const lines = doc.splitTextToSize(`• ${item.description}`, pageWidth - margin * 2)
+        doc.text(lines, margin, yPos)
+        yPos += lines.length * 5 + 3
+      })
+    } else {
+      // Modo normal - tabela
+      const tableHeaders = [['Descrição', 'Qtd', 'Preço Unit.', 'Total']]
+      const tableRows = orcamento.value.items.map(item => [
         item.description,
         item.quantity?.toString() || '0',
         `€${Number(item.unit_price || 0).toFixed(2)}`,
         `€${Number((item.quantity || 0) * (item.unit_price || 0)).toFixed(2)}`
-      ]
-    })
+      ])
 
-    // O uso do autoTable agora deve ser seguro
-    autoTable(doc, {
-      startY: yPos,
-      head: tableHeaders,
-      body: tableRows,
-      theme: 'grid',
-      headStyles: {
-        fillColor: [37, 99, 235],
-        textColor: 255,
-        fontStyle: 'bold',
-        halign: 'left'
-      },
-      columnStyles: isTotalMode.value ? {
-        0: { cellWidth: 'auto' }
-      } : {
-        0: { cellWidth: 'auto' },
-        1: { cellWidth: 30, halign: 'center' },
-        2: { cellWidth: 35, halign: 'right' },
-        3: { cellWidth: 35, halign: 'right' }
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 5
-      },
-      margin: { left: margin, right: margin }
-    })
+      autoTable(doc, {
+        startY: yPos,
+        head: tableHeaders,
+        body: tableRows,
+        theme: 'striped',
+        headStyles: {
+          fillColor: [0, 0, 0],
+          textColor: 255,
+          fontStyle: 'bold',
+          halign: 'left'
+        },
+        columnStyles: {
+          0: { cellWidth: 'auto' },
+          1: { cellWidth: 30, halign: 'center' },
+          2: { cellWidth: 40, halign: 'right' },
+          3: { cellWidth: 40, halign: 'right' }
+        },
+        styles: {
+          fontSize: 10,
+          cellPadding: 5
+        },
+        margin: { left: margin, right: margin }
+      })
 
-    // Recuperar posição Y final da tabela de forma segura
-    yPos = (doc.lastAutoTable?.finalY || yPos) + 10
+      yPos = (doc.lastAutoTable?.finalY || yPos) + 10
+    }
 
-    // --- TOTAL ---
+    // --- TOTAL NO RODAPÉ ---
+    yPos += 10
+    const totalText = `${totalValue}€ + IVA`
+    
+    // Caixa preta pequena com "Total"
+    const totalBoxWidth = 30
+    const totalBoxHeight = 10
+    doc.setFillColor(0, 0, 0)
+    doc.rect(pageWidth - margin - totalBoxWidth - 60, yPos - 2, totalBoxWidth, totalBoxHeight, 'F')
+    doc.setTextColor(255, 255, 255)
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Total', pageWidth - margin - totalBoxWidth - 60 + totalBoxWidth / 2, yPos + 3, { align: 'center', baseline: 'middle' })
+    
+    // Valor total ao lado
+    doc.setTextColor(0, 0, 0)
     doc.setFontSize(12)
     doc.setFont('helvetica', 'bold')
-    const totalText = `TOTAL: €${Number(orcamento.value.total || 0).toFixed(2)}`
-    doc.text(totalText, pageWidth - margin, yPos, { align: 'right' })
+    doc.text(totalText, pageWidth - margin, yPos + 3, { align: 'right', baseline: 'middle' })
+    
+    yPos += 15
+    
+    // Barra preta final
+    doc.setFillColor(0, 0, 0)
+    doc.rect(margin, yPos, pageWidth - margin * 2, 3, 'F')
 
     // --- OBSERVAÇÕES ---
     if (orcamento.value.notes) {
       yPos += 15
       doc.setFontSize(10)
-      doc.setFont('helvetica', 'bold')
-      doc.text('OBSERVAÇÕES:', margin, yPos)
-      
-      yPos += 7
       doc.setFont('helvetica', 'normal')
-      
-      // Aqui era onde o erro ocorria (splitTextToSize usa getFontSize)
-      // Como importamos estaticamente, o contexto agora está preservado
       const lines = doc.splitTextToSize(orcamento.value.notes, pageWidth - (margin * 2))
       doc.text(lines, margin, yPos)
     }
 
     // --- SALVAR ---
+    const orcamentoId = orcamento.value.id ? orcamento.value.id.substring(0, 8).toUpperCase() : '---'
     const clientNameSafe = (orcamento.value.client_name || 'Cliente').replace(/[^a-z0-9]/gi, '_')
     const fileName = `Orcamento_${clientNameSafe}_${orcamentoId}.pdf`
     doc.save(fileName)
