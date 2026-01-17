@@ -13,13 +13,13 @@
             <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
           </div>
         </div>
-        <div class="flex items-center gap-4">
+        <div v-if="currentUser" class="flex items-center gap-4">
           <div class="relative">
             <button
               @click="showDropdown = !showDropdown"
               class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
             >
-              <span class="font-medium">{{ userProfile?.full_name || 'Utilizador' }}</span>
+              <span class="font-medium">{{ displayName }}</span>
               <svg :class="['w-4 h-4 transition-transform', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 10l5 5 5-5z"></path>
               </svg>
@@ -420,10 +420,11 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '../lib/supabase'
+import { useUser } from '../composables/useUser'
 
 const router = useRouter()
+const { currentUser, userProfile, displayName, loadUserProfile, clearUser } = useUser()
 const loading = ref(false)
-const userProfile = ref(null)
 const showDropdown = ref(false)
 const pricingMode = ref('unit')
 const totalPrice = ref(0)
@@ -532,6 +533,7 @@ const selectAddress = (s) => {
 
 const handleLogout = async () => {
   await supabase.auth.signOut()
+  clearUser()
   router.push('/')
 }
 
@@ -539,23 +541,10 @@ const handleSettings = () => {
   router.push('/perfil')
 }
 
-const loadUserProfile = async () => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      router.push('/login')
-      return
-    }
-
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('*')
-      .eq('id', user.id)
-      .maybeSingle()
-
-    userProfile.value = profile
-  } catch (err) {
-    console.error('Erro ao carregar perfil:', err)
+const initializeUser = async () => {
+  const { user } = await loadUserProfile()
+  if (!user) {
+    router.push('/login')
   }
 }
 
@@ -655,12 +644,8 @@ const handleCreateOrcamento = async () => {
 }
 
 onMounted(async () => {
-  await loadUserProfile()
+  await initializeUser()
   await loadClientes()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
-    router.push('/login')
-  }
 })
 
 watch(selectedClienteId, applyCliente)

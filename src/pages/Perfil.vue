@@ -13,13 +13,13 @@
             <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
           </div>
         </div>
-        <div v-if="userProfile" class="flex items-center gap-4">
+        <div class="flex items-center gap-4">
           <div class="relative">
             <button
               @click="showDropdown = !showDropdown"
               class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
             >
-              <span class="font-medium">{{ userProfile.full_name }}</span>
+              <span class="font-medium">{{ displayName }}</span>
               <svg :class="['w-4 h-4 transition-transform', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 10l5 5 5-5z"></path>
               </svg>
@@ -90,7 +90,7 @@
                 Email
               </label>
               <input
-                v-model="userProfile.email"
+                :value="userProfile?.email || ''"
                 type="email"
                 disabled
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
@@ -231,9 +231,10 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '../lib/supabase'
+import { useUser } from '../composables/useUser'
 
 const router = useRouter()
-const userProfile = ref(null)
+const { currentUser, userProfile, displayName, loadUserProfile, updateUserName, clearUser } = useUser()
 const loading = ref(true)
 const updating = ref(false)
 const updatingPassword = ref(false)
@@ -259,6 +260,7 @@ const passwordSuccess = ref('')
 
 const handleLogout = async () => {
   await supabase.auth.signOut()
+  clearUser()
   router.push('/')
 }
 
@@ -266,22 +268,17 @@ const handleSettings = () => {
   router.push('/perfil')
 }
 
-const loadUserProfile = async () => {
+const initializeUser = async () => {
   try {
-    const { data: { user } } = await supabase.auth.getUser()
+    // Carregar perfil do composable
+    const { user, profile } = await loadUserProfile()
     if (!user) {
       router.push('/login')
       return
     }
 
-    const { data } = await supabase
-      .from('user_profiles')
-      .select('*')
-      .eq('id', user.id)
-      .maybeSingle()
-
     // Se o perfil não existir, criar com dados do metadata
-    if (!data) {
+    if (!profile) {
       const meta = user.user_metadata || {}
       const { data: newProfile, error: createError } = await supabase
         .from('user_profiles')
@@ -295,28 +292,26 @@ const loadUserProfile = async () => {
         .single()
 
       if (!createError && newProfile) {
-        userProfile.value = newProfile
         editForm.full_name = newProfile.full_name || ''
         editForm.company_name = newProfile.company_name || ''
+        updateUserName(newProfile.full_name || '')
+        // Recarregar perfil para atualizar estado
+        await loadUserProfile(true)
       } else {
         // Se falhou a criação, usar dados temporários
-        userProfile.value = {
-          id: user.id,
-          email: user.email,
-          full_name: meta.full_name || '',
-          company_name: meta.company_name || ''
-        }
         editForm.full_name = meta.full_name || ''
         editForm.company_name = meta.company_name || ''
+        if (meta.full_name) {
+          updateUserName(meta.full_name)
+        }
       }
     } else {
-      userProfile.value = data
-      editForm.full_name = data?.full_name || ''
-      editForm.company_name = data?.company_name || ''
+      editForm.full_name = profile.full_name || ''
+      editForm.company_name = profile.company_name || ''
 
       // Load logo if exists
-      if (data?.logo_url) {
-        logoUrl.value = data.logo_url
+      if (profile.logo_url) {
+        logoUrl.value = profile.logo_url
       }
     }
   } catch (err) {
@@ -344,6 +339,12 @@ const handleUpdateProfile = async () => {
       .eq('id', user.id)
 
     if (updateError) throw updateError
+
+    // Atualizar o nome no composable
+    updateUserName(editForm.full_name || '')
+    
+    // Recarregar perfil para atualizar estado
+    await loadUserProfile(true)
 
     success.value = 'Perfil atualizado com sucesso!'
     setTimeout(() => {
@@ -472,5 +473,5 @@ const handleChangePassword = async () => {
   }
 }
 
-onMounted(loadUserProfile)
+onMounted(initializeUser)
 </script>

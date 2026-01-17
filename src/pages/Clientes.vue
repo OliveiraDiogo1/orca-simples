@@ -2,66 +2,88 @@
   <div class="min-h-screen bg-gray-50">
     <!-- Navbar -->
     <nav class="bg-white shadow-sm sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-10">
-          <router-link to="/dashboard" class="flex items-center gap-3">
-            <img src="/images/logo_app.png" alt="EstiMates" class="h-10" />
-            <span class="text-xl font-bold text-blue-600">EstiMates</span>
-          </router-link>
-          <div class="flex items-center gap-6">
-            <router-link to="/orcamentos" class="text-gray-700 hover:text-blue-600 font-medium">Orçamentos</router-link>
-            <router-link to="/clientes" class="text-blue-600 font-semibold">Clientes</router-link>
-          </div>
-        </div>
-        <div v-if="userProfile" class="flex items-center gap-4">
-          <div class="relative">
-            <button
-              @click="showDropdown = !showDropdown"
-              class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
-            >
-              <span class="font-medium">{{ userProfile.full_name }}</span>
-              <svg :class="['w-4 h-4 transition-transform', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M7 10l5 5 5-5z"></path>
-              </svg>
-            </button>
-            <div
-              v-if="showDropdown"
-              @click="showDropdown = false"
-              class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
-            >
-              <router-link
-                to="/perfil"
-                class="block px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-t-lg transition border-b"
-              >
-                👤 Meu Perfil
-              </router-link>
-              <button
-                @click="handleSettings"
-                class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 transition border-b"
-              >
-                ⚙️ Definições
-              </button>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-6 sm:gap-10">
+            <!-- Logo -->
+            <router-link to="/dashboard" class="flex items-center gap-2">
+              <img src="/images/logo_app.png" alt="EstiMates" class="h-8 sm:h-10" />
+              <span class="text-lg sm:text-xl font-bold text-blue-600">EstiMates</span>
+            </router-link>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center gap-6">
+              <router-link to="/orcamentos" class="text-gray-700 hover:text-blue-600 font-medium">Orçamentos</router-link>
+              <router-link to="/clientes" class="text-blue-600 font-semibold">Clientes</router-link>
             </div>
           </div>
-          <button
-            @click="handleLogout"
-            title="Logout"
-            class="p-2 text-gray-600 hover:text-red-600 transition"
-          >
-            <img src="/images/logout.svg" alt="Logout" class="h-6 w-6" />
-          </button>
+
+          <!-- User Menu -->
+          <div v-if="currentUser" class="flex items-center gap-2">
+            <div class="relative">
+              <button
+                @click="showDropdown = !showDropdown"
+                class="flex items-center gap-1 px-2 sm:px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
+              >
+                <span class="font-medium text-sm sm:text-base truncate max-w-[100px] sm:max-w-none">{{ displayName }}</span>
+                <svg :class="['w-4 h-4 transition-transform flex-shrink-0', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7 10l5 5 5-5z"></path>
+                </svg>
+              </button>
+              <div
+                v-if="showDropdown"
+                @click="showDropdown = false"
+                class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
+              >
+                <router-link
+                  to="/perfil"
+                  class="block px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-t-lg transition border-b"
+                >
+                  👤 Meu Perfil
+                </router-link>
+                <button
+                  @click="handleSettings"
+                  class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 transition border-b"
+                >
+                  ⚙️ Definições
+                </button>
+                <!-- Mobile Menu Links -->
+                <div class="md:hidden border-t">
+                  <router-link
+                    to="/orcamentos"
+                    class="block px-4 py-3 text-gray-700 hover:bg-gray-50 transition border-b"
+                  >
+                    📋 Orçamentos
+                  </router-link>
+                  <router-link
+                    to="/clientes"
+                    class="block px-4 py-3 text-blue-600 font-semibold hover:bg-gray-50 transition"
+                  >
+                    👥 Clientes
+                  </router-link>
+                </div>
+              </div>
+            </div>
+            <button
+              @click="handleLogout"
+              title="Logout"
+              class="p-2 text-gray-600 hover:text-red-600 transition"
+            >
+              <img src="/images/logout.svg" alt="Logout" class="h-5 w-5 sm:h-6 sm:w-6" />
+            </button>
+          </div>
         </div>
       </div>
     </nav>
 
     <!-- Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 class="text-3xl font-bold text-gray-900 mb-8">Clientes</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 sm:mb-8">Clientes</h1>
 
-      <div class="grid lg:grid-cols-4 gap-8">
+      <div class="grid lg:grid-cols-4 gap-6 lg:gap-8">
         <!-- Form -->
         <div class="lg:col-span-1">
-          <div class="bg-white rounded-lg shadow-md p-6">
+          <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
             <h2 class="text-xl font-semibold text-gray-900 mb-4">Novo Cliente</h2>
             <form @submit.prevent="handleSave" class="space-y-4">
               <div>
@@ -125,43 +147,51 @@
 
         <!-- List -->
         <div class="lg:col-span-3">
-          <div class="bg-white rounded-lg shadow-md p-6">
+          <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-semibold text-gray-900">Lista de Clientes</h2>
-              <button @click="loadClientes" class="px-3 py-2 text-sm border rounded hover:bg-gray-50">Atualizar</button>
+              <h2 class="text-lg sm:text-xl font-semibold text-gray-900">Lista de Clientes</h2>
+              <button @click="loadClientes" class="px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm border rounded hover:bg-gray-50">Atualizar</button>
             </div>
             <div v-if="loading" class="text-gray-500">Carregando...</div>
-            <div v-else>
-              <table class="w-full border-collapse text-sm">
-                <thead>
-                  <tr class="border-b-2 border-gray-300">
-                    <th class="text-left py-2 px-2 whitespace-nowrap">Nome</th>
-                    <th class="text-left py-2 px-2 whitespace-nowrap">Email</th>
-                    <th class="text-left py-2 px-2 whitespace-nowrap">Telefone</th>
-                    <th class="text-left py-2 px-2 whitespace-nowrap">Morada</th>
-                    <th class="text-left py-2 px-2 whitespace-nowrap text-xs">Código Postal</th>
-                    <th class="text-left py-2 px-2 whitespace-nowrap">Localidade</th>
-                    <th class="text-right py-2 px-2 whitespace-nowrap">Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="c in clientes" :key="c.id" class="border-b border-gray-200">
-                    <td class="py-2 px-2 whitespace-nowrap">{{ c.name }}</td>
-                    <td class="py-2 px-2 whitespace-nowrap text-xs">{{ c.email }}</td>
-                    <td class="py-2 px-2 whitespace-nowrap">{{ c.phone }}</td>
-                    <td class="py-2 px-2 whitespace-nowrap text-xs">{{ c.address }}</td>
-                    <td class="py-2 px-2 whitespace-nowrap">{{ c.postal_code }}</td>
-                    <td class="py-2 px-2 whitespace-nowrap text-xs">{{ c.locality }}</td>
-                    <td class="py-2 px-2 text-right whitespace-nowrap">
-                      <button @click="startEdit(c)" class="text-blue-600 hover:text-blue-800 mr-1 text-xs">Editar</button>
-                      <button @click="remove(c.id)" class="text-red-600 hover:text-red-800 text-xs">Eliminar</button>
-                    </td>
-                  </tr>
-                  <tr v-if="clientes.length === 0">
-                    <td colspan="7" class="py-4 text-center text-gray-500">Nenhum cliente encontrado.</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div v-else class="overflow-x-auto -mx-4 sm:mx-0">
+              <div class="inline-block min-w-full align-middle">
+                <table class="min-w-full divide-y divide-gray-200">
+                  <thead class="bg-gray-100">
+                    <tr>
+                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 whitespace-nowrap">Nome</th>
+                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 whitespace-nowrap">Email</th>
+                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 whitespace-nowrap">Telefone</th>
+                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 whitespace-nowrap">Morada</th>
+                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 whitespace-nowrap">C. Postal</th>
+                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 whitespace-nowrap">Localidade</th>
+                      <th class="text-right py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 whitespace-nowrap">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white divide-y divide-gray-200">
+                    <tr v-for="c in clientes" :key="c.id" class="hover:bg-gray-50">
+                      <td class="py-2 px-2 sm:px-3 text-xs whitespace-nowrap">{{ c.name }}</td>
+                      <td class="py-2 px-2 sm:px-3 text-xs whitespace-nowrap">
+                        <div class="max-w-[120px] sm:max-w-none truncate">{{ c.email }}</div>
+                      </td>
+                      <td class="py-2 px-2 sm:px-3 text-xs whitespace-nowrap">{{ c.phone }}</td>
+                      <td class="py-2 px-2 sm:px-3 text-xs">
+                        <div class="max-w-[150px] sm:max-w-[200px] truncate">{{ c.address }}</div>
+                      </td>
+                      <td class="py-2 px-2 sm:px-3 text-xs whitespace-nowrap">{{ c.postal_code }}</td>
+                      <td class="py-2 px-2 sm:px-3 text-xs whitespace-nowrap">
+                        <div class="max-w-[100px] truncate">{{ c.locality }}</div>
+                      </td>
+                      <td class="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
+                        <button @click="startEdit(c)" class="text-blue-600 hover:text-blue-800 mr-1 text-xs">Editar</button>
+                        <button @click="remove(c.id)" class="text-red-600 hover:text-red-800 text-xs">Eliminar</button>
+                      </td>
+                    </tr>
+                    <tr v-if="clientes.length === 0">
+                      <td colspan="7" class="py-4 text-center text-gray-500 text-xs sm:text-sm">Nenhum cliente encontrado.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -174,9 +204,10 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '../lib/supabase'
+import { useUser } from '../composables/useUser'
 
 const router = useRouter()
-const userProfile = ref(null)
+const { currentUser, userProfile, displayName, loadUserProfile, clearUser } = useUser()
 const showDropdown = ref(false)
 const loading = ref(false)
 const clientes = ref([])
@@ -196,6 +227,7 @@ const form = ref({
 
 const handleLogout = async () => {
   await supabase.auth.signOut()
+  clearUser()
   router.push('/')
 }
 
@@ -203,18 +235,11 @@ const handleSettings = () => {
   router.push('/perfil')
 }
 
-const loadUserProfile = async () => {
-  const { data: { user } } = await supabase.auth.getUser()
+const initializeUser = async () => {
+  const { user } = await loadUserProfile()
   if (!user) {
     router.push('/login')
-    return
   }
-  const { data } = await supabase
-    .from('user_profiles')
-    .select('*')
-    .eq('id', user.id)
-    .maybeSingle()
-  userProfile.value = data
 }
 
 const loadClientes = async () => {
@@ -368,7 +393,7 @@ const remove = async (id) => {
 }
 
 onMounted(async () => {
-  await loadUserProfile()
+  await initializeUser()
   await loadClientes()
 })
 </script>

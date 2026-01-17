@@ -13,13 +13,13 @@
             <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
           </div>
         </div>
-        <div v-if="userProfile" class="flex items-center gap-4">
+        <div v-if="currentUser" class="flex items-center gap-4">
           <div class="relative">
             <button
               @click="showDropdown = !showDropdown"
               class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
             >
-              <span class="font-medium">{{ userProfile.full_name }}</span>
+              <span class="font-medium">{{ displayName }}</span>
               <svg :class="['w-4 h-4 transition-transform', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 10l5 5 5-5z"></path>
               </svg>
@@ -218,13 +218,14 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { supabase } from '../lib/supabase'
+import { useUser } from '../composables/useUser'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 
 const router = useRouter()
 const route = useRoute()
+const { currentUser, userProfile, displayName, loadUserProfile, clearUser } = useUser()
 const orcamento = ref(null)
-const userProfile = ref(null)
 const loading = ref(true)
 const showDropdown = ref(false)
 
@@ -259,6 +260,7 @@ const getStatusLabel = (status) => {
 
 const handleLogout = async () => {
   await supabase.auth.signOut()
+  clearUser()
   router.push('/')
 }
 
@@ -307,21 +309,8 @@ const loadOrcamento = async () => {
   }
 }
 
-const loadUserProfile = async () => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-
-    const { data } = await supabase
-      .from('user_profiles')
-      .select('*')
-      .eq('id', user.id)
-      .maybeSingle()
-
-    userProfile.value = data
-  } catch (err) {
-    console.error('Erro ao carregar perfil:', err)
-  }
+const initializeUser = async () => {
+  await loadUserProfile()
 }
 
 const updateStatus = async (newStatus) => {
@@ -544,7 +533,7 @@ const editOrcamento = () => {
 }
 
 onMounted(async () => {
-  await loadUserProfile()
+  await initializeUser()
   await loadOrcamento()
 })
 </script>

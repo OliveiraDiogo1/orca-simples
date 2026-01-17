@@ -2,28 +2,34 @@
   <div class="min-h-screen bg-gray-50">
     <!-- Navbar -->
     <nav class="bg-white shadow-sm sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-10">
-          <router-link to="/dashboard" class="flex items-center gap-3">
-            <img src="/images/logo_app.png" alt="EstiMates" class="h-10" />
-            <span class="text-xl font-bold text-blue-600">EstiMates</span>
-          </router-link>
-          <div class="flex items-center gap-6">
-            <router-link to="/orcamentos" class="text-blue-600 font-semibold">Orçamentos</router-link>
-            <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-6 sm:gap-10">
+            <!-- Logo -->
+            <router-link to="/dashboard" class="flex items-center gap-2">
+              <img src="/images/logo_app.png" alt="EstiMates" class="h-8 sm:h-10" />
+              <span class="text-lg sm:text-xl font-bold text-blue-600">EstiMates</span>
+            </router-link>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center gap-6">
+              <router-link to="/orcamentos" class="text-blue-600 font-semibold">Orçamentos</router-link>
+              <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
+            </div>
           </div>
-        </div>
-        <div v-if="userProfile" class="flex items-center gap-4">
-          <div class="relative">
-            <button
-              @click="showDropdown = !showDropdown"
-              class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
-            >
-              <span class="font-medium">{{ userProfile.full_name }}</span>
-              <svg :class="['w-4 h-4 transition-transform', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M7 10l5 5 5-5z"></path>
-              </svg>
-            </button>
+
+          <!-- User Menu -->
+          <div v-if="currentUser" class="flex items-center gap-2">
+            <div class="relative">
+              <button
+                @click="showDropdown = !showDropdown"
+                class="flex items-center gap-1 px-2 sm:px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
+              >
+                <span class="font-medium text-sm sm:text-base truncate max-w-[100px] sm:max-w-none">{{ displayName }}</span>
+                <svg :class="['w-4 h-4 transition-transform flex-shrink-0', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7 10l5 5 5-5z"></path>
+                </svg>
+              </button>
             
             <!-- Dropdown Menu -->
             <div
@@ -43,36 +49,52 @@
               >
                 ⚙️ Definições
               </button>
+              <!-- Mobile Menu Links -->
+              <div class="md:hidden border-t">
+                <router-link
+                  to="/orcamentos"
+                  class="block px-4 py-3 text-blue-600 font-semibold hover:bg-gray-50 transition border-b"
+                >
+                  📋 Orçamentos
+                </router-link>
+                <router-link
+                  to="/clientes"
+                  class="block px-4 py-3 text-gray-700 hover:bg-gray-50 transition"
+                >
+                  👥 Clientes
+                </router-link>
+              </div>
             </div>
+            </div>
+            <button
+              @click="handleLogout"
+              title="Logout"
+              class="p-2 text-gray-600 hover:text-red-600 transition"
+            >
+              <img src="/images/logout.svg" alt="Logout" class="h-5 w-5 sm:h-6 sm:w-6" />
+            </button>
           </div>
-          <button
-            @click="handleLogout"
-            title="Logout"
-            class="p-2 text-gray-600 hover:text-red-600 transition"
-          >
-            <img src="/images/logout.svg" alt="Logout" class="h-6 w-6" />
-          </button>
         </div>
       </div>
     </nav>
 
     <!-- Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <router-link to="/dashboard" class="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
+      <router-link to="/dashboard" class="text-blue-600 hover:text-blue-700 mb-4 sm:mb-6 inline-block text-sm sm:text-base">
         ← Voltar ao Dashboard
       </router-link>
 
-      <h1 class="text-3xl font-bold text-gray-900 mb-8">Meus Orçamentos</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 sm:mb-8">Meus Orçamentos</h1>
 
       <div v-if="loading" class="text-center text-gray-500 py-12">
         <p>Carregando orçamentos...</p>
       </div>
 
-      <div v-else-if="orcamentos.length === 0" class="bg-white rounded-lg shadow-md p-12 text-center">
-        <p class="text-lg text-gray-600 mb-6">Nenhum orçamento encontrado</p>
+      <div v-else-if="orcamentos.length === 0" class="bg-white rounded-lg shadow-md p-8 sm:p-12 text-center">
+        <p class="text-base sm:text-lg text-gray-600 mb-4 sm:mb-6">Nenhum orçamento encontrado</p>
         <router-link
           to="/orcamento/novo"
-          class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700"
+          class="inline-block px-4 sm:px-6 py-2 sm:py-3 bg-blue-600 text-white text-sm sm:text-base font-semibold rounded-lg hover:bg-blue-700"
         >
           ➕ Criar Novo Orçamento
         </router-link>
@@ -80,16 +102,16 @@
 
       <div v-else>
         <!-- Filters/Search -->
-        <div class="mb-8 flex gap-4">
+        <div class="mb-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
           <input
             v-model="searchQuery"
             type="text"
             placeholder="Procurar por cliente..."
-            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
           />
           <select
             v-model="filterStatus"
-            class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
           >
             <option value="">Todos os Status</option>
             <option value="pending">Pendente</option>
@@ -101,60 +123,64 @@
 
         <!-- Orçamentos List -->
         <div class="bg-white rounded-lg shadow-md overflow-hidden">
-          <table class="w-full">
-            <thead class="bg-gray-100 border-b-2 border-gray-300">
-              <tr>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Data</th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Cliente</th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Valor</th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Status</th>
-                <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="orcamento in filteredOrcamentos"
-                :key="orcamento.id"
-                class="border-b border-gray-200 hover:bg-gray-50"
-              >
-                <td class="px-6 py-4 text-sm text-gray-900">
-                  {{ formatDate(orcamento.created_at) }}
-                </td>
-                <td class="px-6 py-4 text-sm text-gray-900 font-medium">
-                  {{ orcamento.client_name }}
-                </td>
-                <td class="px-6 py-4 text-sm font-semibold text-gray-900">
-                  €{{ parseFloat(orcamento.total).toFixed(2) }}
-                </td>
-                <td class="px-6 py-4 text-sm">
-                  <span :class="getStatusClass(orcamento.status)" class="px-3 py-1 rounded-full text-xs font-semibold">
-                    {{ getStatusLabel(orcamento.status) }}
-                  </span>
-                </td>
-                <td class="px-6 py-4 text-sm space-x-3">
-                  <router-link
-                    :to="`/orcamento/${orcamento.id}`"
-                    class="text-blue-600 hover:text-blue-700 font-semibold"
+          <div class="overflow-x-auto -mx-4 sm:mx-0">
+            <div class="inline-block min-w-full align-middle">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-100">
+                  <tr>
+                    <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Data</th>
+                    <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Cliente</th>
+                    <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Valor</th>
+                    <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Status</th>
+                    <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Ações</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr
+                    v-for="orcamento in filteredOrcamentos"
+                    :key="orcamento.id"
+                    class="hover:bg-gray-50"
                   >
-                    Ver
-                  </router-link>
-                  <button
-                    @click="deleteOrcamento(orcamento.id)"
-                    class="text-red-600 hover:text-red-700 font-semibold"
-                  >
-                    Eliminar
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900 whitespace-nowrap">
+                      {{ formatDate(orcamento.created_at) }}
+                    </td>
+                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900 font-medium">
+                      <div class="max-w-[120px] sm:max-w-none truncate">{{ orcamento.client_name }}</div>
+                    </td>
+                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap">
+                      €{{ parseFloat(orcamento.total).toFixed(2) }}
+                    </td>
+                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap">
+                      <span :class="getStatusClass(orcamento.status)" class="px-2 sm:px-3 py-1 rounded-full text-xs font-semibold">
+                        {{ getStatusLabel(orcamento.status) }}
+                      </span>
+                    </td>
+                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm space-x-2 sm:space-x-3 whitespace-nowrap">
+                      <router-link
+                        :to="`/orcamento/${orcamento.id}`"
+                        class="text-blue-600 hover:text-blue-700 font-semibold"
+                      >
+                        Ver
+                      </router-link>
+                      <button
+                        @click="deleteOrcamento(orcamento.id)"
+                        class="text-red-600 hover:text-red-700 font-semibold"
+                      >
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <!-- Create New -->
-        <div class="mt-8 text-center">
+        <div class="mt-6 sm:mt-8 text-center">
           <router-link
             to="/orcamento/novo"
-            class="inline-block px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700"
+            class="inline-block px-4 sm:px-6 py-2 sm:py-3 bg-blue-600 text-white text-sm sm:text-base font-semibold rounded-lg hover:bg-blue-700"
           >
             ➕ Novo Orçamento
           </router-link>
@@ -168,13 +194,14 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '../lib/supabase'
+import { useUser } from '../composables/useUser'
 
 const router = useRouter()
+const { currentUser, userProfile, displayName, loadUserProfile, clearUser } = useUser()
 const orcamentos = ref([])
 const loading = ref(true)
 const searchQuery = ref('')
 const filterStatus = ref('')
-const userProfile = ref(null)
 const showDropdown = ref(false)
 
 const filteredOrcamentos = computed(() => {
@@ -216,6 +243,7 @@ const getStatusLabel = (status) => {
 
 const handleLogout = async () => {
   await supabase.auth.signOut()
+  clearUser()
   router.push('/')
 }
 
@@ -223,23 +251,10 @@ const handleSettings = () => {
   router.push('/perfil')
 }
 
-const loadUserProfile = async () => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      router.push('/login')
-      return
-    }
-
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('*')
-      .eq('id', user.id)
-      .maybeSingle()
-
-    userProfile.value = profile
-  } catch (err) {
-    console.error('Erro ao carregar perfil:', err)
+const initializeUser = async () => {
+  const { user } = await loadUserProfile()
+  if (!user) {
+    router.push('/login')
   }
 }
 
@@ -284,7 +299,7 @@ const deleteOrcamento = async (id) => {
 }
 
 onMounted(async () => {
-  await loadUserProfile()
+  await initializeUser()
   await loadOrcamentos()
 })
 </script>
