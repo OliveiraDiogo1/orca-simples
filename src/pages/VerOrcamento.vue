@@ -359,138 +359,132 @@ const downloadPDF = async () => {
     const margin = 20
     let yPos = margin
 
-    // --- LOGO E CABEÇALHO ESQUERDO ---
-    const logoSize = 50 // Logo maior
-    const logoBoxHeight = 60
-    const logoBoxWidth = 80
+    // --- LOGO NO TOPO ESQUERDO (tamanho original) ---
+    let logoHeight = 0
+    let logoWidth = 0
     
-    // Caixa escura para logo (similar ao template)
-    doc.setFillColor(60, 60, 60) // Cinza escuro
-    doc.rect(margin, yPos, logoBoxWidth, logoBoxHeight, 'F')
-    
-    // Logo ou texto da empresa
     if (userProfile.value?.logo_url) {
       try {
         const img = await loadImage(userProfile.value.logo_url)
-        // Centralizar logo na caixa
-        const logoX = margin + (logoBoxWidth - logoSize) / 2
-        const logoY = yPos + (logoBoxHeight - logoSize) / 2
-        doc.addImage(img, 'PNG', logoX, logoY, logoSize, logoSize)
+        // Usar dimensões originais da imagem
+        const imgWidth = img.width
+        const imgHeight = img.height
+        
+        // Calcular escala para caber na página (máximo 70mm de largura)
+        const maxWidth = 70
+        const scale = imgWidth > maxWidth ? maxWidth / imgWidth : 1
+        logoWidth = imgWidth * scale
+        logoHeight = imgHeight * scale
+        
+        // Adicionar logo no tamanho original (escalado se necessário)
+        doc.addImage(img, 'PNG', margin, yPos, logoWidth, logoHeight)
+        yPos += logoHeight + 10
       } catch (err) {
-        console.log('Logo não pôde ser carregado, usando texto')
-        // Se não houver logo, mostrar texto
-        doc.setTextColor(255, 255, 255)
-        doc.setFontSize(14)
-        doc.setFont('helvetica', 'bold')
-        const companyText = userProfile.value?.company_name || userProfile.value?.full_name || 'EMPRESA'
-        const textLines = doc.splitTextToSize(companyText, logoBoxWidth - 10)
-        doc.text(textLines, margin + 5, yPos + logoBoxHeight / 2, { align: 'left', baseline: 'middle' })
-        doc.setTextColor(0, 0, 0)
+        console.log('Logo não pôde ser carregado')
+        logoHeight = 0
       }
-    } else {
-      // Sem logo, mostrar texto na caixa
+    }
+
+    // Se não houver logo, criar caixa escura com texto
+    if (!userProfile.value?.logo_url || logoHeight === 0) {
+      const logoBoxHeight = 50
+      const logoBoxWidth = 80
+      doc.setFillColor(60, 60, 60) // Cinza escuro
+      doc.rect(margin, yPos, logoBoxWidth, logoBoxHeight, 'F')
       doc.setTextColor(255, 255, 255)
-      doc.setFontSize(14)
+      doc.setFontSize(12)
       doc.setFont('helvetica', 'bold')
       const companyText = userProfile.value?.company_name || userProfile.value?.full_name || 'EMPRESA'
       const textLines = doc.splitTextToSize(companyText, logoBoxWidth - 10)
       doc.text(textLines, margin + 5, yPos + logoBoxHeight / 2, { align: 'left', baseline: 'middle' })
       doc.setTextColor(0, 0, 0)
+      logoHeight = logoBoxHeight
+      yPos += logoBoxHeight + 10
     }
 
     // --- INFORMAÇÕES TOPO DIREITO (Data e Total) ---
     const rightX = pageWidth - margin
-    doc.setFontSize(10)
-    doc.setFont('helvetica', 'bold')
-    doc.text(`Data: ${formatDate(orcamento.value.created_at)}`, rightX, yPos, { align: 'right' })
+    const topRightY = margin
     
-    yPos += 6
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'bold')
+    doc.text(`Data: ${formatDate(orcamento.value.created_at)}`, rightX, topRightY, { align: 'right' })
+    
     const totalValue = Number(orcamento.value.total || 0).toFixed(2)
-    doc.text(`Custo Total: ${totalValue}€ + IVA`, rightX, yPos, { align: 'right' })
-
-    yPos += logoBoxHeight - 6
+    doc.text(`Custo Total: ${totalValue}€ + IVA`, rightX, topRightY + 6, { align: 'right' })
 
     // --- SEÇÃO "DE:" E "PARA:" ---
     const leftColX = margin
-    const rightColX = pageWidth / 2 + 10
-    const colWidth = (pageWidth - margin * 2) / 2 - 10
+    const rightColX = pageWidth / 2 + 15
+    let deY = yPos
+    let paraY = yPos
 
     // DE:
-    doc.setFontSize(11)
-    doc.setFont('helvetica', 'bold')
-    doc.text('De:', leftColX, yPos)
-    yPos += 6
     doc.setFontSize(10)
+    doc.setFont('helvetica', 'bold')
+    doc.text('De:', leftColX, deY)
+    deY += 6
+    doc.setFontSize(9)
     doc.setFont('helvetica', 'normal')
-    doc.text(userProfile.value?.full_name || '', leftColX, yPos)
+    doc.text(userProfile.value?.full_name || '', leftColX, deY)
     
-    // Construir endereço completo
-    const addressParts = []
-    if (userProfile.value?.email) addressParts.push(userProfile.value.email)
-    // Nota: endereço físico não está no perfil, mas podemos adicionar depois
-    
-    if (addressParts.length > 0) {
-      yPos += 5
-      doc.text(addressParts[0], leftColX, yPos)
+    if (userProfile.value?.email) {
+      deY += 5
+      doc.text(userProfile.value.email, leftColX, deY)
     }
 
     // PARA:
-    yPos -= (addressParts.length > 0 ? 5 : 0) + 6
-    doc.setFontSize(11)
-    doc.setFont('helvetica', 'bold')
-    doc.text('Para:', rightColX, yPos)
-    yPos += 6
     doc.setFontSize(10)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Para:', rightColX, paraY)
+    paraY += 6
+    doc.setFontSize(9)
     doc.setFont('helvetica', 'normal')
-    doc.text(orcamento.value.client_name || '', rightColX, yPos)
+    doc.text(orcamento.value.client_name || '', rightColX, paraY)
     
     if (orcamento.value.client_email) {
-      yPos += 5
-      doc.text(orcamento.value.client_email, rightColX, yPos)
+      paraY += 5
+      doc.text(orcamento.value.client_email, rightColX, paraY)
     }
     
     if (orcamento.value.client_address) {
-      yPos += 5
-      doc.text(orcamento.value.client_address, rightColX, yPos)
+      paraY += 5
+      doc.text(orcamento.value.client_address, rightColX, paraY)
     }
     
     if (orcamento.value.client_postal_code) {
-      yPos += 5
-      doc.text(orcamento.value.client_postal_code, rightColX, yPos)
+      paraY += 5
+      doc.text(orcamento.value.client_postal_code, rightColX, paraY)
     }
 
     // Ajustar yPos para o maior dos dois lados
-    const deHeight = 6 + 6 + (addressParts.length > 0 ? 5 : 0)
-    const paraHeight = 6 + 6 + (orcamento.value.client_email ? 5 : 0) + 
-                      (orcamento.value.client_address ? 5 : 0) + 
-                      (orcamento.value.client_postal_code ? 5 : 0)
-    yPos = margin + logoBoxHeight + Math.max(deHeight, paraHeight) + 15
+    yPos = Math.max(deY, paraY) + 15
 
     // --- BARRA PRETA COM "DESCRIÇÃO" ---
-    doc.setFillColor(0, 0, 0) // Preto
-    const barHeight = 8
+    doc.setFillColor(0, 0, 0)
+    const barHeight = 9
     doc.rect(margin, yPos, pageWidth - margin * 2, barHeight, 'F')
     
     doc.setTextColor(255, 255, 255)
-    doc.setFontSize(12)
+    doc.setFontSize(11)
     doc.setFont('helvetica', 'bold')
     doc.text('Descrição', margin + 5, yPos + barHeight / 2, { baseline: 'middle' })
     doc.setTextColor(0, 0, 0)
     
-    yPos += barHeight + 10
+    yPos += barHeight + 12
 
     // --- ITENS ---
     if (isTotalMode.value) {
-      // Modo Total - apenas descrições
-      orcamento.value.items.forEach((item, index) => {
-        doc.setFontSize(10)
+      // Modo Total - apenas descrições com bullets
+      orcamento.value.items.forEach((item) => {
+        doc.setFontSize(9)
         doc.setFont('helvetica', 'normal')
-        const lines = doc.splitTextToSize(`• ${item.description}`, pageWidth - margin * 2)
-        doc.text(lines, margin, yPos)
-        yPos += lines.length * 5 + 3
+        const lines = doc.splitTextToSize(`• ${item.description}`, pageWidth - margin * 2 - 10)
+        doc.text(lines, margin + 5, yPos)
+        yPos += lines.length * 4.5 + 4
       })
     } else {
-      // Modo normal - tabela
+      // Modo normal - tabela profissional
       const tableHeaders = [['Descrição', 'Qtd', 'Preço Unit.', 'Total']]
       const tableRows = orcamento.value.items.map(item => [
         item.description,
@@ -503,60 +497,67 @@ const downloadPDF = async () => {
         startY: yPos,
         head: tableHeaders,
         body: tableRows,
-        theme: 'striped',
+        theme: 'plain',
         headStyles: {
           fillColor: [0, 0, 0],
           textColor: 255,
           fontStyle: 'bold',
-          halign: 'left'
+          halign: 'left',
+          fontSize: 9
+        },
+        bodyStyles: {
+          fontSize: 9,
+          textColor: [0, 0, 0]
         },
         columnStyles: {
-          0: { cellWidth: 'auto' },
-          1: { cellWidth: 30, halign: 'center' },
-          2: { cellWidth: 40, halign: 'right' },
-          3: { cellWidth: 40, halign: 'right' }
+          0: { cellWidth: 'auto', halign: 'left' },
+          1: { cellWidth: 25, halign: 'center' },
+          2: { cellWidth: 35, halign: 'right' },
+          3: { cellWidth: 35, halign: 'right', fontStyle: 'bold' }
         },
         styles: {
-          fontSize: 10,
-          cellPadding: 5
+          cellPadding: 4,
+          lineWidth: 0.1,
+          lineColor: [200, 200, 200]
         },
-        margin: { left: margin, right: margin }
+        margin: { left: margin, right: margin },
+        tableWidth: 'auto'
       })
 
-      yPos = (doc.lastAutoTable?.finalY || yPos) + 10
+      yPos = (doc.lastAutoTable?.finalY || yPos) + 15
     }
 
     // --- TOTAL NO RODAPÉ ---
-    yPos += 10
     const totalText = `${totalValue}€ + IVA`
     
     // Caixa preta pequena com "Total"
-    const totalBoxWidth = 30
-    const totalBoxHeight = 10
+    const totalBoxWidth = 28
+    const totalBoxHeight = 9
+    const totalBoxX = pageWidth - margin - totalBoxWidth - 70
     doc.setFillColor(0, 0, 0)
-    doc.rect(pageWidth - margin - totalBoxWidth - 60, yPos - 2, totalBoxWidth, totalBoxHeight, 'F')
+    doc.rect(totalBoxX, yPos - 1, totalBoxWidth, totalBoxHeight, 'F')
     doc.setTextColor(255, 255, 255)
-    doc.setFontSize(10)
+    doc.setFontSize(9)
     doc.setFont('helvetica', 'bold')
-    doc.text('Total', pageWidth - margin - totalBoxWidth - 60 + totalBoxWidth / 2, yPos + 3, { align: 'center', baseline: 'middle' })
+    doc.text('Total', totalBoxX + totalBoxWidth / 2, yPos + 3.5, { align: 'center', baseline: 'middle' })
     
     // Valor total ao lado
     doc.setTextColor(0, 0, 0)
-    doc.setFontSize(12)
+    doc.setFontSize(11)
     doc.setFont('helvetica', 'bold')
-    doc.text(totalText, pageWidth - margin, yPos + 3, { align: 'right', baseline: 'middle' })
+    doc.text(totalText, pageWidth - margin, yPos + 3.5, { align: 'right', baseline: 'middle' })
     
-    yPos += 15
+    yPos += 18
     
     // Barra preta final
     doc.setFillColor(0, 0, 0)
-    doc.rect(margin, yPos, pageWidth - margin * 2, 3, 'F')
+    doc.rect(margin, yPos, pageWidth - margin * 2, 2, 'F')
 
     // --- OBSERVAÇÕES ---
     if (orcamento.value.notes) {
       yPos += 15
-      doc.setFontSize(10)
-      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(9)
+      doc.setFont('helvetica', 'italic')
       const lines = doc.splitTextToSize(orcamento.value.notes, pageWidth - (margin * 2))
       doc.text(lines, margin, yPos)
     }
