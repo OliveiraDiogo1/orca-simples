@@ -10,12 +10,12 @@
     />
 
     <!-- Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 overflow-hidden">
       <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6 sm:mb-8">Clientes</h1>
 
       <div class="grid lg:grid-cols-4 gap-6 lg:gap-8">
         <!-- Form -->
-        <div class="lg:col-span-1">
+        <div class="lg:col-span-1 min-w-0">
           <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-6 border border-transparent dark:border-slate-700/50">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Novo Cliente</h2>
             <form @submit.prevent="handleSave" class="space-y-4">
@@ -79,7 +79,7 @@
         </div>
 
         <!-- List -->
-        <div class="lg:col-span-3">
+        <div class="lg:col-span-3 min-w-0">
           <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-6 border border-transparent dark:border-slate-700/50">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Lista de Clientes</h2>
