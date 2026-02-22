@@ -1,117 +1,50 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-gray-50 dark:bg-slate-900">
     <!-- Navbar -->
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-6 sm:gap-10">
-            <!-- Logo -->
-            <router-link to="/dashboard" class="flex items-center gap-2">
-              <img src="/images/logo_app.png" alt="EstiMates" class="h-8 sm:h-10" />
-              <span class="text-lg sm:text-xl font-bold text-blue-600">EstiMates</span>
-            </router-link>
-
-            <!-- Desktop Navigation -->
-            <div class="hidden md:flex items-center gap-6">
-              <router-link to="/orcamentos" class="text-gray-700 hover:text-blue-600 font-medium">Orçamentos</router-link>
-              <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
-            </div>
-          </div>
-
-          <!-- User Menu -->
-          <div v-if="currentUser" class="flex items-center gap-2">
-            <div class="relative">
-              <button
-                @click="showDropdown = !showDropdown"
-                class="flex items-center gap-1 px-2 sm:px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
-              >
-                <span class="font-medium text-sm sm:text-base truncate max-w-[100px] sm:max-w-none">{{ displayName }}</span>
-                <svg :class="['w-4 h-4 transition-transform flex-shrink-0', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M7 10l5 5 5-5z"></path>
-                </svg>
-              </button>
-              <div
-                v-if="showDropdown"
-                @click="showDropdown = false"
-                class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
-              >
-                <router-link
-                  to="/perfil"
-                  class="block px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-t-lg transition border-b"
-                >
-                  👤 Meu Perfil
-                </router-link>
-                <button
-                  @click="handleSettings"
-                  class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 transition border-b"
-                >
-                  ⚙️ Definições
-                </button>
-                <!-- Mobile Menu Links -->
-                <div class="md:hidden border-t">
-                  <router-link
-                    to="/orcamentos"
-                    class="block px-4 py-3 text-gray-700 hover:bg-gray-50 transition border-b"
-                  >
-                    📋 Orçamentos
-                  </router-link>
-                  <router-link
-                    to="/clientes"
-                    class="block px-4 py-3 text-gray-700 hover:bg-gray-50 transition"
-                  >
-                    👥 Clientes
-                  </router-link>
-                </div>
-              </div>
-            </div>
-            <button
-              @click="handleLogout"
-              title="Logout"
-              class="p-2 text-gray-600 hover:text-red-600 transition"
-            >
-              <img src="/images/logout.svg" alt="Logout" class="h-5 w-5 sm:h-6 sm:w-6" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </nav>
+    <Navbar
+      :currentUser="currentUser"
+      :displayName="displayName"
+      activePage="dashboard"
+      @logout="handleLogout"
+      @settings="handleSettings"
+    />
 
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
       <!-- Welcome Section -->
       <div class="mb-8 sm:mb-12">
-        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">
           Bem-vindo ao seu Dashboard
         </h2>
-        <p class="text-gray-600 text-base sm:text-lg">
+        <p class="text-gray-600 dark:text-gray-400 text-base sm:text-lg">
           Gerencie seus orçamentos de forma rápida e fácil
         </p>
       </div>
 
       <!-- Quick Stats -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-12">
-        <div class="bg-white rounded-lg shadow-md p-6">
-          <h3 class="text-gray-600 text-sm font-medium">Total de Orçamentos</h3>
-          <p class="text-3xl font-bold text-blue-600 mt-2">{{ totalOrcamentos }}</p>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-6 border border-transparent dark:border-slate-700/50">
+          <h3 class="text-gray-600 dark:text-gray-400 text-sm font-medium">Total de Orçamentos</h3>
+          <p class="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">{{ totalOrcamentos }}</p>
         </div>
-        <div class="bg-white rounded-lg shadow-md p-6">
-          <h3 class="text-gray-600 text-sm font-medium">Este Mês</h3>
-          <p class="text-3xl font-bold text-green-600 mt-2">{{ orcamentosEstesMes }}</p>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-6 border border-transparent dark:border-slate-700/50">
+          <h3 class="text-gray-600 dark:text-gray-400 text-sm font-medium">Este Mês</h3>
+          <p class="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">{{ orcamentosEstesMes }}</p>
         </div>
-        <div class="bg-white rounded-lg shadow-md p-6">
-          <h3 class="text-gray-600 text-sm font-medium">Valor Total</h3>
-          <p class="text-3xl font-bold text-purple-600 mt-2">{{ valorTotal }}</p>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-6 border border-transparent dark:border-slate-700/50">
+          <h3 class="text-gray-600 dark:text-gray-400 text-sm font-medium">Valor Total</h3>
+          <p class="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-2">{{ valorTotal }}</p>
         </div>
       </div>
 
       <!-- Charts Section -->
       <div class="grid md:grid-cols-2 gap-4 sm:gap-6 mb-8 sm:mb-12">
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
-          <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Valor por Mês (€)</h3>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-6 border border-transparent dark:border-slate-700/50">
+          <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4">Valor por Mês (€)</h3>
           <Bar :data="chartValueData" :options="chartOptions" />
         </div>
-        <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
-          <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Quantidade por Mês</h3>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-6 border border-transparent dark:border-slate-700/50">
+          <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-3 sm:mb-4">Quantidade por Mês</h3>
           <Line :data="chartCountData" :options="chartOptions" />
         </div>
       </div>
@@ -127,18 +60,18 @@
       </div>
 
       <!-- Recent Orçamentos -->
-      <div class="bg-white rounded-lg shadow-md p-4 sm:p-8">
-        <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">Orçamentos Recentes</h3>
+      <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-8 border border-transparent dark:border-slate-700/50">
+        <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">Orçamentos Recentes</h3>
         
-        <div v-if="loading" class="text-center text-gray-500 py-8">
+        <div v-if="loading" class="text-center text-gray-500 dark:text-gray-400 py-8">
           <p>Carregando orçamentos...</p>
         </div>
 
-        <div v-else-if="orcamentos.length === 0" class="text-center text-gray-500 py-8">
+        <div v-else-if="orcamentos.length === 0" class="text-center text-gray-500 dark:text-gray-400 py-8">
           <p class="text-lg">Nenhum orçamento criado ainda</p>
           <router-link
             to="/orcamento/novo"
-            class="text-blue-600 hover:text-blue-700 font-semibold mt-2 inline-block"
+            class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold mt-2 inline-block"
           >
             Crie seu primeiro orçamento
           </router-link>
@@ -146,25 +79,25 @@
 
         <div v-else class="overflow-x-auto -mx-4 sm:mx-0">
           <div class="inline-block min-w-full align-middle">
-            <table class="min-w-full divide-y divide-gray-200">
-              <thead class="bg-gray-100">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+              <thead class="bg-gray-100 dark:bg-slate-700/50">
                 <tr>
-                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Data</th>
-                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Cliente</th>
-                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Valor</th>
-                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Status</th>
-                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">Ações</th>
+                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Data</th>
+                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Cliente</th>
+                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Valor</th>
+                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Status</th>
+                  <th class="px-3 sm:px-6 py-3 text-left text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
-              <tbody class="bg-white divide-y divide-gray-200">
-                <tr v-for="orcamento in orcamentos" :key="orcamento.id" class="hover:bg-gray-50">
-                  <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900 whitespace-nowrap">
+              <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                <tr v-for="orcamento in orcamentos" :key="orcamento.id" class="hover:bg-gray-50 dark:hover:bg-slate-700/50">
+                  <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900 dark:text-gray-200 whitespace-nowrap">
                     {{ formatDate(orcamento.created_at) }}
                   </td>
-                  <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900">
+                  <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900 dark:text-gray-200">
                     <div class="max-w-[120px] sm:max-w-none truncate">{{ orcamento.client_name }}</div>
                   </td>
-                  <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-gray-900 whitespace-nowrap">
+                  <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-200 whitespace-nowrap">
                     €{{ parseFloat(orcamento.total).toFixed(2) }}
                   </td>
                   <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap">
@@ -175,7 +108,7 @@
                   <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap">
                     <router-link
                       :to="`/orcamento/${orcamento.id}`"
-                      class="text-blue-600 hover:text-blue-700 font-semibold"
+                      class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold"
                     >
                       Ver
                     </router-link>
@@ -189,7 +122,7 @@
         <div v-if="orcamentos.length > 0" class="mt-6 text-center">
           <router-link
             to="/orcamentos"
-            class="text-blue-600 hover:text-blue-700 font-semibold"
+            class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold"
           >
             Ver todos os orçamentos →
           </router-link>
@@ -204,6 +137,8 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '../lib/supabase'
 import { useUser } from '../composables/useUser'
+import Navbar from '../components/Navbar.vue'
+import { useDarkMode } from '../composables/useDarkMode'
 import { Bar, Line } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -230,10 +165,10 @@ ChartJS.register(
 
 const router = useRouter()
 const { currentUser, userProfile, displayName, loadUserProfile, clearUser } = useUser()
+const { isDark } = useDarkMode()
 const orcamentos = ref([])
 const allOrcamentos = ref([])
 const loading = ref(true)
-const showDropdown = ref(false)
 const totalOrcamentos = ref(0)
 const orcamentosEstesMes = ref(0)
 const valorTotal = ref('€0.00')
@@ -292,7 +227,7 @@ const chartCountData = computed(() => {
   }
 })
 
-const chartOptions = {
+const chartOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: true,
   plugins: {
@@ -302,10 +237,24 @@ const chartOptions = {
   },
   scales: {
     y: {
-      beginAtZero: true
+      beginAtZero: true,
+      grid: {
+        color: isDark.value ? 'rgba(148, 163, 184, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+      },
+      ticks: {
+        color: isDark.value ? '#94a3b8' : '#6b7280'
+      }
+    },
+    x: {
+      grid: {
+        color: isDark.value ? 'rgba(148, 163, 184, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+      },
+      ticks: {
+        color: isDark.value ? '#94a3b8' : '#6b7280'
+      }
     }
   }
-}
+}))
 
 const formatDate = (dateString) => {
   const date = new Date(dateString)
@@ -318,12 +267,12 @@ const formatDate = (dateString) => {
 
 const getStatusClass = (status) => {
   const statusMap = {
-    'pending': 'bg-yellow-100 text-yellow-800',
-    'approved': 'bg-green-100 text-green-800',
-    'rejected': 'bg-red-100 text-red-800',
-    'completed': 'bg-blue-100 text-blue-800'
+    'pending': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    'approved': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    'rejected': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    'completed': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
   }
-  return statusMap[status] || 'bg-gray-100 text-gray-800'
+  return statusMap[status] || 'bg-gray-100 text-gray-800 dark:bg-slate-700 dark:text-gray-300'
 }
 
 const handleLogout = async () => {

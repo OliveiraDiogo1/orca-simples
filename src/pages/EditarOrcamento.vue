@@ -1,90 +1,43 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-gray-50 dark:bg-slate-900">
     <!-- Navbar -->
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-10">
-          <router-link to="/dashboard" class="flex items-center gap-3">
-            <img src="/images/logo_app.png" alt="EstiMates" class="h-10" />
-            <span class="text-xl font-bold text-blue-600">EstiMates</span>
-          </router-link>
-          <div class="flex items-center gap-6">
-            <router-link to="/orcamentos" class="text-gray-700 hover:text-blue-600 font-medium">Orçamentos</router-link>
-            <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
-          </div>
-        </div>
-        <div v-if="currentUser" class="flex items-center gap-4">
-          <div class="relative">
-            <button
-              @click="showDropdown = !showDropdown"
-              class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
-            >
-              <span class="font-medium">{{ displayName }}</span>
-              <svg :class="['w-4 h-4 transition-transform', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M7 10l5 5 5-5z"></path>
-              </svg>
-            </button>
-            
-            <!-- Dropdown Menu -->
-            <div
-              v-if="showDropdown"
-              @click="showDropdown = false"
-              class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
-            >
-              <router-link
-                to="/perfil"
-                class="block px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-t-lg transition border-b"
-              >
-                👤 Meu Perfil
-              </router-link>
-              <button
-                @click="handleSettings"
-                class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 transition border-b"
-              >
-                ⚙️ Definições
-              </button>
-            </div>
-          </div>
-          <button
-            @click="handleLogout"
-            title="Logout"
-            class="p-2 text-gray-600 hover:text-red-600 transition"
-          >
-            <img src="/images/logout.svg" alt="Logout" class="h-6 w-6" />
-          </button>
-        </div>
-      </div>
-    </nav>
+    <Navbar
+      :currentUser="currentUser"
+      :displayName="displayName"
+      activePage="orcamentos"
+      @logout="handleLogout"
+      @settings="handleSettings"
+    />
 
     <!-- Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <router-link to="/orcamentos" class="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
+      <router-link to="/orcamentos" class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 mb-4 sm:mb-6 inline-block text-sm sm:text-base">
         ← Voltar aos Orçamentos
       </router-link>
 
-      <h1 class="text-3xl font-bold text-gray-900 mb-8">Editar Orçamento</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6 sm:mb-8">Editar Orçamento</h1>
 
       <div class="grid lg:grid-cols-3 gap-8">
         <!-- Form -->
         <div class="lg:col-span-2">
           <form @submit.prevent="handleUpdateOrcamento" class="space-y-6">
             <!-- Client Info -->
-            <div class="bg-white rounded-lg shadow-md p-6">
-              <h2 class="text-xl font-semibold text-gray-900 mb-4">Informações do Cliente</h2>
+            <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-6 border border-transparent dark:border-slate-700/50">
+              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Informações do Cliente</h2>
               <div class="space-y-4">
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <button
                       type="button"
                       @click="openClientesModal"
-                      class="text-left text-sm font-medium text-gray-700 hover:text-blue-600"
+                      class="text-left text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400"
                     >
                       Nome do Cliente * 
                     </button>
                     <button
                       type="button"
                       @click="clearCliente"
-                      class="text-xs text-gray-600 hover:text-red-600"
+                      class="text-xs text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400"
                     >
                       Limpar
                     </button>
@@ -93,37 +46,37 @@
                     v-model="form.client_name"
                     type="text"
                     placeholder="João Silva"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                     required
                   />
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Email do Cliente
                   </label>
                   <input
                     v-model="form.client_email"
                     type="email"
                     placeholder="cliente@example.com"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Telefone
                   </label>
                   <input
                     v-model="form.client_phone"
                     type="tel"
                     placeholder="+351 xxx xxx xxx"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Morada
                   </label>
                   <div class="relative">
@@ -131,63 +84,63 @@
                       v-model="form.client_address"
                       type="text"
                       placeholder="Rua, número"
-                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                       @input="onAddressInput(form.client_address)"
                       @focus="onAddressInput(form.client_address)"
                       @blur="hideAddressSuggestions"
                     />
                     <div
                       v-if="addressSuggestions.length || addressLoading"
-                      class="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-auto"
+                      class="absolute z-20 mt-1 w-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg max-h-56 overflow-auto"
                     >
-                      <div v-if="addressLoading" class="px-4 py-3 text-sm text-gray-500">A procurar...</div>
+                      <div v-if="addressLoading" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">A procurar...</div>
                       <button
                         v-for="s in addressSuggestions"
                         :key="s.label"
                         type="button"
-                        class="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm"
+                        class="w-full text-left px-4 py-2 hover:bg-gray-50 dark:hover:bg-slate-700 text-sm"
                         @mousedown.prevent="selectAddress(s)"
                       >
-                        <div class="font-medium text-gray-900">{{ s.label }}</div>
-                        <div class="text-xs text-gray-500 flex gap-1">
+                        <div class="font-medium text-gray-900 dark:text-white">{{ s.label }}</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 flex gap-1">
                           <span v-if="s.postal">{{ s.postal }}</span>
                           <span v-if="s.locality">• {{ s.locality }}</span>
                         </div>
                       </button>
-                      <div v-if="!addressLoading && addressSuggestions.length === 0" class="px-4 py-3 text-sm text-gray-500">Nenhuma sugestão.</div>
+                      <div v-if="!addressLoading && addressSuggestions.length === 0" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">Nenhuma sugestão.</div>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Código Postal
                   </label>
                   <input
                     v-model="form.client_postal_code"
                     type="text"
                     placeholder="1234-567"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   />
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Localidade
                   </label>
                   <input
                     v-model="form.client_locality"
                     type="text"
                     placeholder="Cidade / Localidade"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   />
                 </div>
               </div>
             </div>
 
             <!-- Items -->
-            <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-6 border border-transparent dark:border-slate-700/50">
               <div class="mb-6">
-                <h2 class="text-xl font-semibold text-gray-900 mb-4">Itens do Orçamento</h2>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Itens do Orçamento</h2>
                 
                 <!-- Modo de Preço -->
                 <div class="flex gap-6 mb-6">
@@ -198,7 +151,7 @@
                       value="unit"
                       class="w-4 h-4 text-blue-600"
                     />
-                    <span class="text-sm font-medium text-gray-700">💲 Preço Unitário</span>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">💲 Preço Unitário</span>
                   </label>
                   <label class="flex items-center gap-2 cursor-pointer">
                     <input
@@ -207,40 +160,40 @@
                       value="total"
                       class="w-4 h-4 text-blue-600"
                     />
-                    <span class="text-sm font-medium text-gray-700">💰 Preço Total</span>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">💰 Preço Total</span>
                   </label>
                 </div>
               </div>
               
-              <div v-for="(item, index) in form.items" :key="index" class="mb-6 p-4 bg-gray-50 rounded-lg">
+              <div v-for="(item, index) in form.items" :key="index" class="mb-6 p-4 bg-gray-50 dark:bg-slate-700/50 rounded-lg">
                 <div class="flex justify-between items-center mb-4">
-                  <h3 class="font-semibold text-gray-900">Item {{ index + 1 }}</h3>
+                  <h3 class="font-semibold text-gray-900 dark:text-white">Item {{ index + 1 }}</h3>
                   <button
                     v-if="form.items.length > 1"
                     @click="removeItem(index)"
                     type="button"
-                    class="text-red-600 hover:text-red-700"
+                    class="text-red-600 dark:text-red-400 hover:text-red-700"
                   >
                     ✕
                   </button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Descrição *
                     </label>
                     <input
                       v-model="item.description"
                       type="text"
                       placeholder="Descrição do serviço"
-                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                       required
                     />
                   </div>
 
                   <div v-if="pricingMode === 'unit'">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Quantidade *
                     </label>
                     <input
@@ -248,7 +201,7 @@
                       type="number"
                       placeholder="1"
                       min="1"
-                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                       @input="calculateTotal"
                       required
                     />
@@ -256,9 +209,9 @@
                 </div>
 
                 <!-- Modo Unitário -->
-                <div v-if="pricingMode === 'unit'" class="grid grid-cols-2 gap-4">
+                <div v-if="pricingMode === 'unit'" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Preço Unitário (€) *
                     </label>
                     <input
@@ -267,29 +220,29 @@
                       placeholder="0.00"
                       step="0.01"
                       min="0"
-                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                       @input="calculateTotal"
                       required
                     />
                   </div>
 
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Subtotal
                     </label>
                     <input
                       type="text"
                       :value="'€' + (item.quantity * item.unit_price).toFixed(2)"
                       disabled
-                      class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                      class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-gray-100 dark:bg-slate-600 text-gray-600 dark:text-gray-400"
                     />
                   </div>
                 </div>
               </div>
 
               <!-- Modo Total: Linha Final com Preço Total Geral -->
-              <div v-if="pricingMode === 'total'" class="mb-6 p-4 bg-blue-50 rounded-lg border-2 border-blue-200">
-                <label class="block text-sm font-medium text-gray-700 mb-3">
+              <div v-if="pricingMode === 'total'" class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-200 dark:border-blue-800">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                   💰 Preço Total Geral (€) *
                 </label>
                 <input
@@ -298,31 +251,31 @@
                   placeholder="0.00"
                   step="0.01"
                   min="0"
-                  class="w-full px-4 py-3 border-2 border-blue-400 rounded-lg focus:ring-2 focus:ring-blue-500 text-lg font-semibold"
+                  class="w-full px-4 py-3 border-2 border-blue-400 dark:border-blue-600 rounded-lg focus:ring-2 focus:ring-blue-500 text-lg font-semibold bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   required
                 />
-                <p class="text-sm text-gray-600 mt-2">Este é o valor total do orçamento</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">Este é o valor total do orçamento</p>
               </div>
 
               <button
                 @click="addItem"
                 type="button"
-                class="w-full px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-600 hover:text-blue-600 font-semibold"
+                class="w-full px-4 py-2 border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-lg text-gray-600 dark:text-gray-400 hover:border-blue-600 dark:hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 font-semibold"
               >
                 + Adicionar Item
               </button>
             </div>
 
             <!-- Notes -->
-            <div class="bg-white rounded-lg shadow-md p-6">
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+            <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-6 border border-transparent dark:border-slate-700/50">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Notas Adicionais
               </label>
               <textarea
                 v-model="form.notes"
                 placeholder="Condições de pagamento, prazos, etc..."
                 rows="4"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
               ></textarea>
             </div>
 
@@ -339,23 +292,23 @@
 
         <!-- Preview -->
         <div class="lg:col-span-1">
-          <div class="bg-white rounded-lg shadow-md p-6 sticky top-20">
-            <h2 class="text-xl font-semibold text-gray-900 mb-4">Resumo</h2>
+          <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-6 sticky top-20 border border-transparent dark:border-slate-700/50">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Resumo</h2>
             
-            <div class="space-y-3 mb-6 text-sm text-gray-600">
+            <div class="space-y-3 mb-6 text-sm text-gray-600 dark:text-gray-400">
               <div v-if="form.client_name">
                 <span class="font-medium">Cliente:</span> {{ form.client_name }}
               </div>
               <div>
                 <span class="font-medium">Itens:</span> {{ form.items.length }}
               </div>
-              <div class="flex justify-between items-center pt-4 border-t-2 border-gray-200 font-semibold text-lg">
+              <div class="flex justify-between items-center pt-4 border-t-2 border-gray-200 dark:border-slate-700 font-semibold text-lg">
                 <span>Total:</span>
-                <span class="text-blue-600">€{{ (typeof totalAmount === 'number' ? totalAmount : 0).toFixed(2) }}</span>
+                <span class="text-blue-600 dark:text-blue-400">€{{ (typeof totalAmount === 'number' ? totalAmount : 0).toFixed(2) }}</span>
               </div>
             </div>
 
-            <div class="space-y-2 text-xs text-gray-500">
+            <div class="space-y-2 text-xs text-gray-500 dark:text-gray-400">
               <p>✓ Guardado em Cloud</p>
               <p>✓ Com o seu logo</p>
               <p>✓ Pronto para enviar</p>
@@ -371,24 +324,24 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
       @click.self="closeClientesModal"
     >
-      <div class="w-full max-w-2xl bg-white rounded-lg shadow-xl overflow-hidden">
-        <div class="flex items-center justify-between px-6 py-4 border-b">
-          <h3 class="text-lg font-semibold text-gray-900">Selecionar Cliente</h3>
-          <button @click="closeClientesModal" class="text-gray-500 hover:text-gray-700">✕</button>
+      <div class="w-full max-w-2xl bg-white dark:bg-slate-800 rounded-lg shadow-xl dark:shadow-slate-900/50 overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b dark:border-slate-700">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Selecionar Cliente</h3>
+          <button @click="closeClientesModal" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">✕</button>
         </div>
-        <div class="max-h-[60vh] overflow-y-auto">
-          <div v-if="clientes.length === 0" class="p-6 text-center text-gray-500 text-sm">
+        <div class="max-h-[60vh] overflow-y-auto overflow-x-auto">
+          <div v-if="clientes.length === 0" class="p-6 text-center text-gray-500 dark:text-gray-400 text-sm">
             Nenhum cliente registado ainda.
           </div>
           <table v-else class="min-w-full text-sm text-left">
-            <thead class="bg-gray-50 border-b">
+            <thead class="bg-gray-50 dark:bg-slate-700/50 border-b dark:border-slate-700">
               <tr>
-                <th class="px-6 py-3 font-semibold text-gray-700">Nome</th>
-                <th class="px-6 py-3 font-semibold text-gray-700">Email</th>
-                <th class="px-6 py-3 font-semibold text-gray-700">Telemóvel</th>
-                <th class="px-6 py-3 font-semibold text-gray-700">Morada</th>
-                <th class="px-6 py-3 font-semibold text-gray-700">Código Postal</th>
-                <th class="px-6 py-3 font-semibold text-gray-700">Localidade</th>
+                <th class="px-3 sm:px-6 py-3 font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Nome</th>
+                <th class="px-3 sm:px-6 py-3 font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap hidden sm:table-cell">Email</th>
+                <th class="px-3 sm:px-6 py-3 font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Telemóvel</th>
+                <th class="px-3 sm:px-6 py-3 font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap hidden md:table-cell">Morada</th>
+                <th class="px-3 sm:px-6 py-3 font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap hidden md:table-cell">C. Postal</th>
+                <th class="px-3 sm:px-6 py-3 font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap hidden lg:table-cell">Localidade</th>
               </tr>
             </thead>
             <tbody>
@@ -396,20 +349,20 @@
                 v-for="c in clientes"
                 :key="c.id"
                 @click="selectCliente(c.id)"
-                class="hover:bg-gray-50 cursor-pointer border-b last:border-0"
+                class="hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer border-b dark:border-slate-700 last:border-0"
               >
-                <td class="px-6 py-3 font-medium text-gray-900">{{ c.name || 'Sem nome' }}</td>
-                <td class="px-6 py-3 text-gray-700">{{ c.email || '—' }}</td>
-                <td class="px-6 py-3 text-gray-700">{{ c.phone || '—' }}</td>
-                <td class="px-6 py-3 text-gray-700">{{ c.address || '—' }}</td>
-                <td class="px-6 py-3 text-gray-700">{{ c.postal_code || '—' }}</td>
-                <td class="px-6 py-3 text-gray-700">{{ c.locality || '—' }}</td>
+                <td class="px-3 sm:px-6 py-3 font-medium text-gray-900 dark:text-white">{{ c.name || 'Sem nome' }}</td>
+                <td class="px-3 sm:px-6 py-3 text-gray-700 dark:text-gray-300 hidden sm:table-cell">{{ c.email || '—' }}</td>
+                <td class="px-3 sm:px-6 py-3 text-gray-700 dark:text-gray-300">{{ c.phone || '—' }}</td>
+                <td class="px-3 sm:px-6 py-3 text-gray-700 dark:text-gray-300 hidden md:table-cell">{{ c.address || '—' }}</td>
+                <td class="px-3 sm:px-6 py-3 text-gray-700 dark:text-gray-300 hidden md:table-cell">{{ c.postal_code || '—' }}</td>
+                <td class="px-3 sm:px-6 py-3 text-gray-700 dark:text-gray-300 hidden lg:table-cell">{{ c.locality || '—' }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div class="px-6 py-4 border-t flex justify-end gap-3">
-          <button @click="closeClientesModal" class="px-4 py-2 text-gray-700 hover:text-gray-900">Cancelar</button>
+        <div class="px-6 py-4 border-t dark:border-slate-700 flex justify-end gap-3">
+          <button @click="closeClientesModal" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">Cancelar</button>
         </div>
       </div>
     </div>
@@ -421,13 +374,13 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { supabase } from '../lib/supabase'
 import { useUser } from '../composables/useUser'
+import Navbar from '../components/Navbar.vue'
 
 const router = useRouter()
 const route = useRoute()
 const orcamentoId = route.params.id
 const { currentUser, userProfile, displayName, loadUserProfile, clearUser } = useUser()
 const loading = ref(false)
-const showDropdown = ref(false)
 const pricingMode = ref('unit')
 const totalPrice = ref(0)
 const clientes = ref([])

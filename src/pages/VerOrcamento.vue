@@ -1,152 +1,107 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-gray-50 dark:bg-slate-900">
     <!-- Navbar -->
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-        <div class="flex items-center gap-6">
-          <router-link to="/dashboard" class="flex items-center gap-2">
-            <img src="/images/logo_app.png" alt="EstiMates" class="h-10" />
-            <span class="text-xl font-bold text-blue-600">EstiMates</span>
-          </router-link>
-          <div class="flex items-center gap-4">
-            <router-link to="/orcamentos" class="text-gray-700 hover:text-blue-600 font-medium">Orçamentos</router-link>
-            <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
-          </div>
-        </div>
-        <div v-if="currentUser" class="flex items-center gap-4">
-          <div class="relative">
-            <button
-              @click="showDropdown = !showDropdown"
-              class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
-            >
-              <span class="font-medium">{{ displayName }}</span>
-              <svg :class="['w-4 h-4 transition-transform', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M7 10l5 5 5-5z"></path>
-              </svg>
-            </button>
-            
-            <!-- Dropdown Menu -->
-            <div
-              v-if="showDropdown"
-              @click="showDropdown = false"
-              class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
-            >
-              <router-link
-                to="/perfil"
-                class="block px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-t-lg transition border-b"
-              >
-                👤 Meu Perfil
-              </router-link>
-              <button
-                @click="handleSettings"
-                class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 transition border-b"
-              >
-                ⚙️ Definições
-              </button>
-            </div>
-          </div>
-          <button
-            @click="handleLogout"
-            title="Logout"
-            class="p-2 text-gray-600 hover:text-red-600 transition"
-          >
-            <img src="/images/logout.svg" alt="Logout" class="h-6 w-6" />
-          </button>
-        </div>
-      </div>
-    </nav>
+    <Navbar
+      :currentUser="currentUser"
+      :displayName="displayName"
+      activePage="orcamentos"
+      @logout="handleLogout"
+      @settings="handleSettings"
+    />
 
     <!-- Content -->
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <router-link to="/orcamentos" class="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
+      <router-link to="/orcamentos" class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 mb-4 sm:mb-6 inline-block text-sm sm:text-base">
         ← Voltar aos Orçamentos
       </router-link>
 
-      <div v-if="loading" class="text-center text-gray-500 py-12">
+      <div v-if="loading" class="text-center text-gray-500 dark:text-gray-400 py-12">
         <p>Carregando orçamento...</p>
       </div>
 
       <div v-else-if="orcamento" class="space-y-6">
         <!-- Header with Actions -->
-        <div class="bg-white rounded-lg shadow-md p-6 flex justify-between items-start">
-          <div>
-            <h1 class="text-3xl font-bold text-gray-900">Orçamento</h1>
-            <p class="text-gray-600 mt-2">
-              Criado em {{ formatDate(orcamento.created_at) }}
-            </p>
-          </div>
-          <div class="space-y-2">
-            <span :class="getStatusClass(orcamento.status)" class="block px-4 py-2 rounded-lg text-sm font-semibold text-center">
-              {{ getStatusLabel(orcamento.status) }}
-            </span>
-            <div class="space-x-2 flex">
-              <button
-                @click="downloadPDF"
-                class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-semibold"
-              >
-                📥 Descarregar PDF
-              </button>
-              <button
-                @click="editOrcamento"
-                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-semibold"
-              >
-                ✏️ Editar
-              </button>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 border border-transparent dark:border-slate-700/50 p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Orçamento</h1>
+              <p class="text-gray-600 dark:text-gray-400 mt-2 text-sm sm:text-base">
+                Criado em {{ formatDate(orcamento.created_at) }}
+              </p>
+            </div>
+            <div class="space-y-2">
+              <span :class="getStatusClass(orcamento.status)" class="block px-4 py-2 rounded-lg text-sm font-semibold text-center">
+                {{ getStatusLabel(orcamento.status) }}
+              </span>
+              <div class="flex gap-2">
+                <button
+                  @click="downloadPDF"
+                  class="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs sm:text-sm font-semibold"
+                >
+                  📥 PDF
+                </button>
+                <button
+                  @click="editOrcamento"
+                  class="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-xs sm:text-sm font-semibold"
+                >
+                  ✏️ Editar
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Preview -->
-        <div class="bg-white rounded-lg shadow-md p-8">
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 border border-transparent dark:border-slate-700/50 p-4 sm:p-8">
           <!-- Company Info -->
-          <div class="border-b-2 border-gray-200 pb-6 mb-6 flex items-center justify-between">
+          <div class="border-b-2 border-gray-200 dark:border-slate-700 pb-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-center gap-4">
               <img
                 v-if="userProfile?.logo_url"
                 :src="userProfile.logo_url"
                 alt="Logo da Empresa"
-                class="h-16 w-auto object-contain"
+                class="h-12 sm:h-16 w-auto object-contain"
               />
               <div>
-                <h2 class="text-2xl font-bold text-gray-900">{{ userProfile?.company_name }}</h2>
-                <p class="text-gray-600">{{ userProfile?.full_name }}</p>
-                <p v-if="userProfile?.email" class="text-gray-600">{{ userProfile.email }}</p>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{{ userProfile?.company_name }}</h2>
+                <p class="text-gray-600 dark:text-gray-400 text-sm sm:text-base">{{ userProfile?.full_name }}</p>
+                <p v-if="userProfile?.email" class="text-gray-600 dark:text-gray-400 text-sm sm:text-base">{{ userProfile.email }}</p>
               </div>
             </div>
-            <div class="text-right">
-              <p class="text-gray-600 text-sm">ORÇAMENTO #{{ orcamento.id.substring(0, 8).toUpperCase() }}</p>
+            <div class="sm:text-right">
+              <p class="text-gray-600 dark:text-gray-400 text-xs sm:text-sm">ORÇAMENTO #{{ orcamento.id.substring(0, 8).toUpperCase() }}</p>
             </div>
           </div>
 
           <!-- Orçamento Title -->
-          <div class="mb-8">
-            <h3 class="text-xl font-semibold text-gray-900">Para: {{ orcamento.client_name }}</h3>
-            <p v-if="orcamento.client_email" class="text-gray-600">{{ orcamento.client_email }}</p>
-            <p v-if="orcamento.client_phone" class="text-gray-600">{{ orcamento.client_phone }}</p>
-            <p v-if="orcamento.client_address" class="text-gray-600">{{ orcamento.client_address }}</p>
-            <p v-if="orcamento.client_postal_code" class="text-gray-600">{{ orcamento.client_postal_code }}</p>
+          <div class="mb-6 sm:mb-8">
+            <h3 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Para: {{ orcamento.client_name }}</h3>
+            <p v-if="orcamento.client_email" class="text-gray-600 dark:text-gray-400">{{ orcamento.client_email }}</p>
+            <p v-if="orcamento.client_phone" class="text-gray-600 dark:text-gray-400">{{ orcamento.client_phone }}</p>
+            <p v-if="orcamento.client_address" class="text-gray-600 dark:text-gray-400">{{ orcamento.client_address }}</p>
+            <p v-if="orcamento.client_postal_code" class="text-gray-600 dark:text-gray-400">{{ orcamento.client_postal_code }}</p>
           </div>
 
           <!-- Items Table -->
-          <div class="mb-8">
-            <table class="w-full border-collapse">
+          <div class="mb-6 sm:mb-8 overflow-x-auto -mx-4 sm:mx-0">
+            <table class="w-full border-collapse min-w-[400px]">
               <thead>
-                <tr class="border-b-2 border-gray-300">
-                  <th class="text-left py-3 px-4 font-semibold text-gray-900">Descrição</th>
+                <tr class="border-b-2 border-gray-300 dark:border-slate-600">
+                  <th class="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Descrição</th>
                   <template v-if="!isTotalMode">
-                    <th class="text-center py-3 px-4 font-semibold text-gray-900 w-24">Qtd</th>
-                    <th class="text-right py-3 px-4 font-semibold text-gray-900 w-32">Preço Unit.</th>
-                    <th class="text-right py-3 px-4 font-semibold text-gray-900 w-32">Total</th>
+                    <th class="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white w-24">Qtd</th>
+                    <th class="text-right py-3 px-4 font-semibold text-gray-900 dark:text-white w-32">Preço Unit.</th>
+                    <th class="text-right py-3 px-4 font-semibold text-gray-900 dark:text-white w-32">Total</th>
                   </template>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(item, index) in orcamento.items" :key="index" class="border-b border-gray-200">
-                  <td class="py-3 px-4 text-gray-900">{{ item.description }}</td>
+                <tr v-for="(item, index) in orcamento.items" :key="index" class="border-b border-gray-200 dark:border-slate-700">
+                  <td class="py-3 px-4 text-gray-900 dark:text-white">{{ item.description }}</td>
                   <template v-if="!isTotalMode">
-                    <td class="py-3 px-4 text-center text-gray-900">{{ item.quantity }}</td>
-                    <td class="py-3 px-4 text-right text-gray-900">€{{ Number(item.unit_price || 0).toFixed(2) }}</td>
-                    <td class="py-3 px-4 text-right font-semibold text-gray-900">
+                    <td class="py-3 px-4 text-center text-gray-900 dark:text-white">{{ item.quantity }}</td>
+                    <td class="py-3 px-4 text-right text-gray-900 dark:text-white">€{{ Number(item.unit_price || 0).toFixed(2) }}</td>
+                    <td class="py-3 px-4 text-right font-semibold text-gray-900 dark:text-white">
                       €{{ Number((item.quantity || 0) * (item.unit_price || 0)).toFixed(2) }}
                     </td>
                   </template>
@@ -156,50 +111,50 @@
           </div>
 
           <!-- Totals -->
-          <div class="flex justify-end mb-8">
-            <div class="w-64">
-              <div class="flex justify-between py-3 border-t-2 border-gray-300 font-semibold text-lg">
-                <span>Total:</span>
-                <span class="text-blue-600">€{{ parseFloat(orcamento.total).toFixed(2) }}</span>
+          <div class="flex justify-end mb-6 sm:mb-8">
+            <div class="w-full sm:w-64">
+              <div class="flex justify-between py-3 border-t-2 border-gray-300 dark:border-slate-600 font-semibold text-base sm:text-lg">
+                <span class="dark:text-white">Total:</span>
+                <span class="text-blue-600 dark:text-blue-400">€{{ parseFloat(orcamento.total).toFixed(2) }}</span>
               </div>
             </div>
           </div>
 
           <!-- Notes -->
-          <div v-if="orcamento.notes" class="bg-gray-50 p-4 rounded-lg">
-            <h4 class="font-semibold text-gray-900 mb-2">Notas:</h4>
-            <p class="text-gray-600 whitespace-pre-wrap">{{ orcamento.notes }}</p>
+          <div v-if="orcamento.notes" class="bg-gray-50 dark:bg-slate-700/50 p-4 rounded-lg">
+            <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Notas:</h4>
+            <p class="text-gray-600 dark:text-gray-400 whitespace-pre-wrap">{{ orcamento.notes }}</p>
           </div>
         </div>
 
         <!-- Status Actions -->
-        <div class="bg-white rounded-lg shadow-md p-6">
-          <h3 class="font-semibold text-gray-900 mb-4">Atualizar Status</h3>
-          <div class="flex gap-3">
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 border border-transparent dark:border-slate-700/50 p-4 sm:p-6">
+          <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Atualizar Status</h3>
+          <div class="flex flex-wrap gap-2 sm:gap-3">
             <button
               @click="updateStatus('approved')"
               :disabled="orcamento.status === 'approved'"
-              class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 font-semibold"
+              class="px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 font-semibold text-xs sm:text-sm"
             >
               ✓ Aprovar
             </button>
             <button
               @click="updateStatus('rejected')"
               :disabled="orcamento.status === 'rejected'"
-              class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 font-semibold"
+              class="px-3 sm:px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 font-semibold text-xs sm:text-sm"
             >
               ✕ Rejeitar
             </button>
             <button
               @click="updateStatus('completed')"
               :disabled="orcamento.status === 'completed'"
-              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 font-semibold"
+              class="px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 font-semibold text-xs sm:text-sm"
             >
               ✓ Completar
             </button>
             <button
               @click="deleteOrcamento"
-              class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-semibold ml-auto"
+              class="px-3 sm:px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-semibold text-xs sm:text-sm sm:ml-auto"
             >
               🗑️ Eliminar
             </button>
@@ -207,7 +162,7 @@
         </div>
       </div>
 
-      <div v-else class="text-center text-gray-500 py-12">
+      <div v-else class="text-center text-gray-500 dark:text-gray-400 py-12">
         <p>Orçamento não encontrado</p>
       </div>
     </div>
@@ -219,6 +174,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { supabase } from '../lib/supabase'
 import { useUser } from '../composables/useUser'
+import Navbar from '../components/Navbar.vue'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 
@@ -227,7 +183,6 @@ const route = useRoute()
 const { currentUser, userProfile, displayName, loadUserProfile, clearUser } = useUser()
 const orcamento = ref(null)
 const loading = ref(true)
-const showDropdown = ref(false)
 
 const formatDate = (dateString) => {
   const date = new Date(dateString)
@@ -240,12 +195,12 @@ const formatDate = (dateString) => {
 
 const getStatusClass = (status) => {
   const statusMap = {
-    'pending': 'bg-yellow-100 text-yellow-800',
-    'approved': 'bg-green-100 text-green-800',
-    'rejected': 'bg-red-100 text-red-800',
-    'completed': 'bg-blue-100 text-blue-800'
+    'pending': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    'approved': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    'rejected': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    'completed': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
   }
-  return statusMap[status] || 'bg-gray-100 text-gray-800'
+  return statusMap[status] || 'bg-gray-100 text-gray-800 dark:bg-slate-700 dark:text-gray-300'
 }
 
 const getStatusLabel = (status) => {

@@ -1,121 +1,74 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-gray-50 dark:bg-slate-900">
     <!-- Navbar -->
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-10">
-          <router-link to="/dashboard" class="flex items-center gap-3">
-            <img src="/images/logo_app.png" alt="EstiMates" class="h-10" />
-            <span class="text-xl font-bold text-blue-600">EstiMates</span>
-          </router-link>
-          <div class="flex items-center gap-6">
-            <router-link to="/orcamentos" class="text-gray-700 hover:text-blue-600 font-medium">Orçamentos</router-link>
-            <router-link to="/clientes" class="text-gray-700 hover:text-blue-600 font-medium">Clientes</router-link>
-          </div>
-        </div>
-        <div class="flex items-center gap-4">
-          <div class="relative">
-            <button
-              @click="showDropdown = !showDropdown"
-              class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
-            >
-              <span class="font-medium">{{ displayName }}</span>
-              <svg :class="['w-4 h-4 transition-transform', showDropdown ? 'rotate-180' : '']" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M7 10l5 5 5-5z"></path>
-              </svg>
-            </button>
-            
-            <!-- Dropdown Menu -->
-            <div
-              v-if="showDropdown"
-              @click="showDropdown = false"
-              class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
-            >
-              <router-link
-                to="/perfil"
-                class="block px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-t-lg transition border-b"
-              >
-                👤 Meu Perfil
-              </router-link>
-              <button
-                @click="handleSettings"
-                class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 transition border-b"
-              >
-                ⚙️ Definições
-              </button>
-            </div>
-          </div>
-          <button
-            @click="handleLogout"
-            title="Logout"
-            class="p-2 text-gray-600 hover:text-red-600 transition"
-          >
-            <img src="/images/logout.svg" alt="Logout" class="h-6 w-6" />
-          </button>
-        </div>
-      </div>
-    </nav>
+    <Navbar
+      :currentUser="currentUser"
+      :displayName="displayName"
+      activePage="perfil"
+      @logout="handleLogout"
+      @settings="handleSettings"
+    />
 
     <!-- Content -->
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <router-link to="/dashboard" class="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
+      <router-link to="/dashboard" class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 mb-4 sm:mb-6 inline-block text-sm sm:text-base">
         ← Voltar ao Dashboard
       </router-link>
 
-      <h1 class="text-3xl font-bold text-gray-900 mb-8">Meu Perfil</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6 sm:mb-8">Meu Perfil</h1>
 
-      <div v-if="loading" class="text-center text-gray-500 py-12">
+      <div v-if="loading" class="text-center text-gray-500 dark:text-gray-400 py-12">
         <p>Carregando dados...</p>
       </div>
 
       <div v-else class="space-y-6">
         <!-- Profile Info -->
-        <div class="bg-white rounded-lg shadow-md p-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-6">Informações Pessoais</h2>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-8 border border-transparent dark:border-slate-700/50">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Informações Pessoais</h2>
 
           <form @submit.prevent="handleUpdateProfile" class="space-y-6">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Nome Completo
               </label>
               <input
                 v-model="editForm.full_name"
                 type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
               />
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Email
               </label>
               <input
                 :value="userProfile?.email || ''"
                 type="email"
                 disabled
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-gray-100 dark:bg-slate-600 text-gray-600 dark:text-gray-400"
               />
-              <p class="text-xs text-gray-500 mt-2">O email não pode ser alterado</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">O email não pode ser alterado</p>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Nome da Empresa
               </label>
               <input
                 v-model="editForm.company_name"
                 type="text"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
               />
             </div>
 
             <!-- Error Message -->
-            <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+            <div v-if="error" class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg text-sm">
               {{ error }}
             </div>
 
             <!-- Success Message -->
-            <div v-if="success" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
+            <div v-if="success" class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 px-4 py-3 rounded-lg text-sm">
               {{ success }}
             </div>
 
@@ -130,13 +83,13 @@
         </div>
 
         <!-- Company Logo -->
-        <div class="bg-white rounded-lg shadow-md p-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-6">Logo da Empresa</h2>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-8 border border-transparent dark:border-slate-700/50">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Logo da Empresa</h2>
 
           <div class="space-y-4">
-            <div v-if="logoUrl" class="bg-gray-100 p-6 rounded-lg text-center">
+            <div v-if="logoUrl" class="bg-gray-100 dark:bg-slate-700 p-6 rounded-lg text-center">
               <img :src="logoUrl" alt="Logo" class="max-h-32 mx-auto mb-4" />
-              <p class="text-gray-600 text-sm mb-4">Logo atual</p>
+              <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Logo atual</p>
               <button
                 @click="deleteLogo"
                 type="button"
@@ -147,10 +100,10 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Carregar Nova Logo
               </label>
-              <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition">
+              <div class="border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-lg p-6 text-center hover:border-blue-500 dark:hover:border-blue-400 transition">
                 <input
                   type="file"
                   @change="handleLogoUpload"
@@ -161,55 +114,55 @@
                 <button
                   @click="$refs.logoInput.click()"
                   type="button"
-                  class="text-blue-600 hover:text-blue-700 font-semibold"
+                  class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold"
                 >
                   📸 Selecionar Imagem
                 </button>
-                <p class="text-gray-500 text-sm mt-2">JPG, PNG até 5MB</p>
+                <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">JPG, PNG até 5MB</p>
               </div>
             </div>
 
-            <div v-if="uploadingLogo" class="text-center text-blue-600">
+            <div v-if="uploadingLogo" class="text-center text-blue-600 dark:text-blue-400">
               <p>Enviando logo...</p>
             </div>
           </div>
         </div>
 
         <!-- Account Security -->
-        <div class="bg-white rounded-lg shadow-md p-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-6">Segurança da Conta</h2>
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-8 border border-transparent dark:border-slate-700/50">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Segurança da Conta</h2>
 
           <form @submit.prevent="handleChangePassword" class="space-y-6">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Nova Palavra-passe
               </label>
               <input
                 v-model="passwordForm.new_password"
                 type="password"
                 placeholder="••••••••"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
               />
-              <p class="text-xs text-gray-500 mt-2">Mínimo 6 caracteres</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Mínimo 6 caracteres</p>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Confirme a Palavra-passe
               </label>
               <input
                 v-model="passwordForm.confirm_password"
                 type="password"
                 placeholder="••••••••"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
               />
             </div>
 
-            <div v-if="passwordError" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+            <div v-if="passwordError" class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg text-sm">
               {{ passwordError }}
             </div>
 
-            <div v-if="passwordSuccess" class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
+            <div v-if="passwordSuccess" class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 px-4 py-3 rounded-lg text-sm">
               {{ passwordSuccess }}
             </div>
 
@@ -232,6 +185,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '../lib/supabase'
 import { useUser } from '../composables/useUser'
+import Navbar from '../components/Navbar.vue'
 
 const router = useRouter()
 const { currentUser, userProfile, displayName, loadUserProfile, updateUserName, clearUser } = useUser()
@@ -241,7 +195,6 @@ const updatingPassword = ref(false)
 const uploadingLogo = ref(false)
 const logoUrl = ref(null)
 const logoInput = ref(null)
-const showDropdown = ref(false)
 
 const editForm = reactive({
   full_name: '',
