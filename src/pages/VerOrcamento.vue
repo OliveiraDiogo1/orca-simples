@@ -414,8 +414,8 @@ const downloadPDF = async () => {
     })
     doc.text(`Válido até: ${validadeStr}`, rightX, topRightY + 20, { align: 'right' })
 
-    // Atualizar yPos após logo e informações
-    yPos = logoY + logoHeight + 20
+    // Atualizar yPos após logo e informações (espaçamento equilibrado)
+    yPos = logoY + logoHeight + 12
 
     // --- SEÇÃO "DE:" E "PARA:" ---
     const leftColX = margin
@@ -426,7 +426,7 @@ const downloadPDF = async () => {
     // Linha divisória sutil
     doc.setDrawColor(220, 220, 220)
     doc.setLineWidth(0.5)
-    doc.line(margin, yPos - 5, pageWidth - margin, yPos - 5)
+    doc.line(margin, yPos - 4, pageWidth - margin, yPos - 4)
 
     // DE:
     doc.setFontSize(10)
@@ -487,42 +487,51 @@ const downloadPDF = async () => {
     }
 
     // Ajustar yPos para o maior dos dois lados
-    yPos = Math.max(deY, paraY) + 20
+    yPos = Math.max(deY, paraY) + 12
 
-    // --- BARRA PRETA COM "DESCRIÇÃO" ---
-    doc.setFillColor(40, 40, 40)
-    const barHeight = 10
-    doc.rect(margin, yPos, pageWidth - margin * 2, barHeight, 'F')
-    
-    doc.setTextColor(255, 255, 255)
-    doc.setFontSize(11)
-    doc.setFont('helvetica', 'bold')
-    doc.text('Descrição', margin + 5, yPos + barHeight / 2, { baseline: 'middle' })
-    doc.setTextColor(0, 0, 0)
-    
-    yPos += barHeight + 10
-
-    // --- ITENS ---
+    // --- ITENS (com suporte a paginação automática) ---
     if (isTotalMode.value) {
-      // Modo Total - apenas descrições com bullets
-      orcamento.value.items.forEach((item, index) => {
-        doc.setFontSize(9)
-        doc.setFont('helvetica', 'normal')
-        doc.setTextColor(50, 50, 50)
-        const lines = doc.splitTextToSize(`• ${item.description}`, pageWidth - margin * 2 - 10)
-        doc.text(lines, margin + 5, yPos)
-        yPos += lines.length * 4.5 + 5
-        
-        // Linha divisória sutil entre itens
-        if (index < orcamento.value.items.length - 1) {
-          doc.setDrawColor(240, 240, 240)
-          doc.setLineWidth(0.3)
-          doc.line(margin + 5, yPos - 2, pageWidth - margin - 5, yPos - 2)
-          yPos += 3
-        }
+      // Modo Total - tabela simples com a coluna de descrição que quebra páginas automaticamente
+      const tableHeaders = [['Descrição']]
+      const tableRows = orcamento.value.items.map(item => [item.description])
+
+      autoTable(doc, {
+        startY: yPos,
+        head: tableHeaders,
+        body: tableRows,
+        theme: 'striped',
+        headStyles: {
+          fillColor: [40, 40, 40],
+          textColor: 255,
+          fontStyle: 'bold',
+          halign: 'left',
+          fontSize: 10,
+          cellPadding: 5
+        },
+        bodyStyles: {
+          fontSize: 9,
+          textColor: [60, 60, 60],
+          cellPadding: 5
+        },
+        alternateRowStyles: {
+          fillColor: [250, 250, 250]
+        },
+        columnStyles: {
+          0: { cellWidth: 'auto', halign: 'left' }
+        },
+        styles: {
+          cellPadding: 5,
+          lineWidth: 0.1,
+          lineColor: [220, 220, 220]
+        },
+        margin: { top: 20, bottom: 25, left: margin, right: margin },
+        pageBreak: 'auto',
+        rowPageBreak: 'auto'
       })
+
+      yPos = (doc.lastAutoTable?.finalY || yPos) + 12
     } else {
-      // Modo normal - tabela profissional melhorada
+      // Modo normal - tabela profissional melhorada com quebra automática de página
       const tableHeaders = [['Descrição', 'Qtd', 'Preço Unit.', 'Total']]
       const tableRows = orcamento.value.items.map(item => [
         item.description,
@@ -563,21 +572,29 @@ const downloadPDF = async () => {
           lineWidth: 0.1,
           lineColor: [220, 220, 220]
         },
-        margin: { left: margin, right: margin },
-        tableWidth: 'auto'
+        margin: { top: 20, bottom: 25, left: margin, right: margin },
+        pageBreak: 'auto',
+        rowPageBreak: 'auto'
       })
 
-      yPos = (doc.lastAutoTable?.finalY || yPos) + 15
+      yPos = (doc.lastAutoTable?.finalY || yPos) + 12
     }
 
     // --- TOTAIS ---
     const totalValue = Number(orcamento.value.total || 0)
+    const neededTotalHeight = 40
+
+    // Se não houver espaço suficiente para o bloco de total antes do rodapé, passa para a página seguinte
+    if (yPos + neededTotalHeight > pageHeight - 25) {
+      doc.addPage()
+      yPos = margin
+    }
     
     // Linha divisória antes dos totais
     doc.setDrawColor(200, 200, 200)
     doc.setLineWidth(0.5)
     doc.line(margin, yPos, pageWidth - margin, yPos)
-    yPos += 12
+    yPos += 10
 
     // Caixa preta com "Total" e valor ao lado
     const totalBoxWidth = 30
@@ -600,7 +617,7 @@ const downloadPDF = async () => {
     const totalText = `${totalValue.toFixed(2)}€ + IVA`
     doc.text(totalText, pageWidth - margin, totalBoxY + totalBoxHeight / 2, { align: 'right', baseline: 'middle' })
     
-    yPos += totalBoxHeight + 15
+    yPos += totalBoxHeight + 12
     
     // Barra preta final
     doc.setFillColor(40, 40, 40)
@@ -609,6 +626,15 @@ const downloadPDF = async () => {
 
     // --- OBSERVAÇÕES / NOTAS ---
     if (orcamento.value.notes) {
+      const noteLines = doc.splitTextToSize(orcamento.value.notes, pageWidth - (margin * 2))
+      const neededNotesHeight = 10 + (noteLines.length * 5) + 10
+
+      // Se as notas não couberem na página atual, passar para a próxima
+      if (yPos + neededNotesHeight > pageHeight - 25) {
+        doc.addPage()
+        yPos = margin
+      }
+
       doc.setFontSize(9)
       doc.setFont('helvetica', 'bold')
       doc.setTextColor(40, 40, 40)
@@ -618,22 +644,35 @@ const downloadPDF = async () => {
       doc.setFontSize(9)
       doc.setFont('helvetica', 'normal')
       doc.setTextColor(60, 60, 60)
-      const lines = doc.splitTextToSize(orcamento.value.notes, pageWidth - (margin * 2))
-      doc.text(lines, margin, yPos)
-      yPos += lines.length * 5 + 10
+      doc.text(noteLines, margin, yPos)
+      yPos += noteLines.length * 5 + 10
     }
 
-    // --- RODAPÉ COM INFORMAÇÕES ADICIONAIS ---
-    const footerY = pageHeight - 25
-    doc.setFontSize(7)
-    doc.setFont('helvetica', 'italic')
-    doc.setTextColor(150, 150, 150)
-    
+    // --- RODAPÉ COM INFORMAÇÕES ADICIONAIS E NUMERAÇÃO EM TODAS AS PÁGINAS ---
+    const totalPages = doc.internal.getNumberOfPages()
     let footerText = 'Este orçamento é válido por 30 dias a partir da data de emissão.'
     if (userProfile.value?.company_name) {
       footerText += ` | ${userProfile.value.company_name}`
     }
-    doc.text(footerText, pageWidth / 2, footerY, { align: 'center' })
+
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i)
+      doc.setFontSize(7.5)
+      doc.setFont('helvetica', 'italic')
+      doc.setTextColor(140, 140, 140)
+
+      // Linha divisória sutil do rodapé
+      doc.setDrawColor(225, 225, 225)
+      doc.setLineWidth(0.3)
+      doc.line(margin, pageHeight - 16, pageWidth - margin, pageHeight - 16)
+
+      // Texto de validade
+      doc.text(footerText, margin, pageHeight - 10)
+
+      // Numeração da página à direita
+      const pageNumStr = `Página ${i} de ${totalPages}`
+      doc.text(pageNumStr, pageWidth - margin, pageHeight - 10, { align: 'right' })
+    }
 
     // --- SALVAR ---
     const clientNameSafe = (orcamento.value.client_name || 'Cliente').replace(/[^a-z0-9]/gi, '_')
