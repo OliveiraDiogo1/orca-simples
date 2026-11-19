@@ -14,6 +14,10 @@
           <AppIcon name="pencil" />
           <span class="lbl">Editar</span>
         </router-link>
+        <button type="button" class="btn" :disabled="generating" @click="sendEmail">
+          <AppIcon name="mail" />
+          <span class="lbl">Enviar por email</span>
+        </button>
         <button type="button" class="btn primary" :disabled="generating" @click="downloadPdf">
           <AppIcon name="download" />
           <span class="lbl">{{ generating ? 'A gerar PDF...' : 'Descarregar PDF' }}</span>
@@ -115,6 +119,7 @@ import { useQuoteActions } from '../composables/useQuoteActions'
 import { useStore } from '../composables/useStore'
 import { useToast } from '../composables/useToast'
 import { useUser } from '../composables/useUser'
+import { buildQuoteEmail, openEmailCompose } from '../utils/email'
 import { formatCurrency, formatDate, formatPlural } from '../utils/format'
 import { STATUS_ORDER, calcGross, decisionDays, formatNumber, getStatusLabel, isTotalMode, normalizeQuote, validUntil, validityState, ageDays } from '../utils/orcamento'
 
@@ -218,6 +223,12 @@ const downloadPdf = async () => {
   generating.value = true
   await actions.downloadPdf(quote.value.id)
   generating.value = false
+}
+
+const sendEmail = async () => {
+  openEmailCompose(buildQuoteEmail({ quote: quote.value, profile: userProfile.value }))
+  await downloadPdf()
+  toast.info('Anexe o PDF descarregado ao email antes de o enviar.')
 }
 
 watch(() => route.params.id, (id) => {

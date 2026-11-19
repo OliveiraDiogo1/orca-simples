@@ -49,7 +49,8 @@ const ICONS = {
   rows: [path('M4 5h16M4 10h16M4 15h16M4 20h16')],
   check: [path('M5 13l4 4L19 7')],
   logout: [path('M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 8l-4 4 4 4M6 12h10')],
-  camera: [path('M4 8h3l1.5-2h7L17 8h3v11H4z'), circle(12, 13, 3.5)]
+  camera: [path('M4 8h3l1.5-2h7L17 8h3v11H4z'), circle(12, 13, 3.5)],
+  mail: [rect(3, 5, 18, 14, 2), path('M3.5 7l8.5 6 8.5-6')]
 }
 
 const elements = computed(() => ICONS[props.name] || [])

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { formatProperName, formatSentences } from '../src/utils/text.js'
+import { buildQuoteEmail } from '../src/utils/email.js'
 import { formatCurrencyPlain, formatDate, formatPercent, formatPlural, roundMoney } from '../src/utils/format.js'
 import {
   calcGross,
@@ -148,4 +149,16 @@ test('formatSentences põe maiúscula no início das frases', () => {
   assert.equal(formatSentences('pintura da sala. aplicação de tinta'), 'Pintura da sala. Aplicação de tinta')
   assert.equal(formatSentences('pagamento a 30 dias\nentrega em 5 dias'), 'Pagamento a 30 dias\nEntrega em 5 dias')
   assert.equal(formatSentences('iPhone novo'), 'iPhone novo')
+})
+
+test('buildQuoteEmail monta o assunto e o texto, sem linhas vazias do perfil', () => {
+  const quote = { number: 7, client_name: 'João Silva', client_email: 'joao@exemplo.pt', client_address: 'Rua das Flores, 12' }
+  const profile = { full_name: 'Manuel Silva', company_name: 'Silva Construções', phone: '', email: 'manuel@exemplo.pt' }
+  const email = buildQuoteEmail({ quote, profile })
+
+  assert.equal(email.to, 'joao@exemplo.pt')
+  assert.equal(email.subject, 'Envio de Orçamento ORC-0007 - Rua das Flores, 12')
+  assert.ok(email.body.startsWith('Caro(a) João Silva,'))
+  assert.ok(email.body.endsWith('Manuel Silva\nSilva Construções\nmanuel@exemplo.pt'))
+  assert.equal(buildQuoteEmail({ quote: { ...quote, client_address: '  ' }, profile }).subject, 'Envio de Orçamento ORC-0007')
 })
