@@ -3,7 +3,7 @@
     <form id="client-form" class="fgrid" novalidate @submit.prevent="save">
       <div class="full">
         <label class="l" for="cf-name">Nome <span class="req">*</span></label>
-        <input id="cf-name" ref="nameRef" v-model="form.name" class="field" :aria-invalid="Boolean(errors.name)" autocomplete="off" />
+        <input id="cf-name" ref="nameRef" v-model="form.name" v-tidy:name class="field" :aria-invalid="Boolean(errors.name)" autocomplete="off" />
         <p v-if="errors.name" class="err">{{ errors.name }}</p>
       </div>
       <div>
@@ -40,7 +40,7 @@
       </div>
       <div>
         <label class="l" for="cf-locality">Localidade</label>
-        <input id="cf-locality" v-model="form.locality" class="field" />
+        <input id="cf-locality" v-model="form.locality" v-tidy:name class="field" />
       </div>
     </form>
     <template #footer>

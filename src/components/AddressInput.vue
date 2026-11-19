@@ -3,6 +3,7 @@
     <input
       :id="id"
       :value="modelValue"
+      v-tidy:name
       type="text"
       class="field"
       placeholder="Rua, número"

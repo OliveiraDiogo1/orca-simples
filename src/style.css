@@ -490,3 +490,10 @@ svg.i.i-xs { width: 13px; height: 13px; }
 .lines .col-price { width: 130px; }
 .total-box { max-width: 260px; }
 .help.no-margin { margin: 0; }
+
+.review-field { margin-top: 16px; }
+.review-field h3 { font-size: 13px; color: var(--muted-fg); font-weight: 500; }
+.review-text { margin: 4px 0 8px; padding: 8px 10px; background: var(--muted); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.review-list p { margin: 0 0 6px; display: grid; gap: 2px; }
+.review-credit { margin: 0 auto 0 0; font-size: 12px; align-self: center; }

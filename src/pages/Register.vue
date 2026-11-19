@@ -5,11 +5,11 @@
   <form class="auth-form" novalidate @submit.prevent="handleRegister">
     <div>
       <label for="full-name" class="l">Nome completo</label>
-      <input id="full-name" v-model.trim="fullName" class="field" placeholder="João Silva" autocomplete="name" required />
+      <input id="full-name" v-model.trim="fullName" v-tidy:name class="field" placeholder="João Silva" autocomplete="name" required />
     </div>
     <div>
       <label for="company" class="l">Nome da empresa</label>
-      <input id="company" v-model.trim="companyName" class="field" placeholder="Silva Construções, Lda." autocomplete="organization" required />
+      <input id="company" v-model.trim="companyName" v-tidy:name class="field" placeholder="Silva Construções, Lda." autocomplete="organization" required />
     </div>
     <div>
       <label for="email" class="l">Email</label>

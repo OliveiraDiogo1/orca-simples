@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { formatProperName, formatSentences } from '../src/utils/text.js'
 import { formatCurrencyPlain, formatDate, formatPercent, formatPlural, roundMoney } from '../src/utils/format.js'
 import {
   calcGross,
@@ -133,4 +134,18 @@ test('texto: normalização e iniciais', () => {
   assert.equal(normalizeText('Ação Ótima'), 'acao otima')
   assert.equal(initialsOf('Maria dos Santos'), 'MD')
   assert.equal(initialsOf(''), '?')
+})
+
+test('formatProperName põe maiúsculas nos nomes sem estragar os já escritos', () => {
+  assert.equal(formatProperName('joão  silva'), 'João Silva')
+  assert.equal(formatProperName('maria da conceição'), 'Maria da Conceição')
+  assert.equal(formatProperName('silva construções, lda.'), 'Silva Construções, Lda.')
+  assert.equal(formatProperName('ana maria-luísa'), 'Ana Maria-Luísa')
+  assert.equal(formatProperName('McDonald de souza'), 'McDonald de Souza')
+})
+
+test('formatSentences põe maiúscula no início das frases', () => {
+  assert.equal(formatSentences('pintura da sala. aplicação de tinta'), 'Pintura da sala. Aplicação de tinta')
+  assert.equal(formatSentences('pagamento a 30 dias\nentrega em 5 dias'), 'Pagamento a 30 dias\nEntrega em 5 dias')
+  assert.equal(formatSentences('iPhone novo'), 'iPhone novo')
 })

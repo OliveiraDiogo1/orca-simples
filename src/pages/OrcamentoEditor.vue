@@ -32,6 +32,8 @@
                     id="e-name"
                     ref="nameRef"
                     v-model="form.name"
+                    v-tidy:name
+                    spellcheck="false"
                     class="field"
                     role="combobox"
                     aria-autocomplete="list"
@@ -81,7 +83,7 @@
                 </div>
                 <div>
                   <label class="l" for="e-city">Localidade</label>
-                  <input id="e-city" v-model="form.city" class="field" />
+                  <input id="e-city" v-model="form.city" v-tidy:name class="field" />
                 </div>
               </div>
             </div>
@@ -126,7 +128,7 @@
                   <tr v-for="(line, index) in lines" :key="line.key">
                     <td>
                       <label class="sr-only" :for="`ld-${line.key}`">Descrição da linha {{ index + 1 }}</label>
-                      <input :id="`ld-${line.key}`" v-model="line.description" class="field" placeholder="Serviço ou material" />
+                      <input :id="`ld-${line.key}`" v-model="line.description" v-tidy:sentence lang="pt-PT" spellcheck="true" class="field" placeholder="Serviço ou material" />
                     </td>
                     <template v-if="mode === 'unit'">
                       <td>
@@ -159,6 +161,10 @@
                   <AppIcon name="plus" />
                   Adicionar linha
                 </button>
+                <button type="button" class="btn sm" @click="reviewOpen = true">
+                  <AppIcon name="check" />
+                  Rever texto
+                </button>
                 <span v-if="mode === 'unit'" class="help no-margin">Enter no preço cria uma linha nova.</span>
               </div>
             </div>
@@ -166,7 +172,7 @@
             <div class="form-sec">
               <h2>Notas</h2>
               <label class="sr-only" for="e-notes">Notas</label>
-              <textarea id="e-notes" v-model="form.notes" class="field" rows="3" placeholder="Condições de pagamento, prazos, garantias"></textarea>
+              <textarea id="e-notes" v-model="form.notes" v-tidy:sentence lang="pt-PT" spellcheck="true" class="field" rows="3" placeholder="Condições de pagamento, prazos, garantias"></textarea>
             </div>
 
             <div class="savebar">
@@ -188,6 +194,7 @@
           </div>
         </div>
       </form>
+      <TextReviewDialog :open="reviewOpen" :fields="reviewFields" @close="reviewOpen = false" @apply="applyReview" />
     </template>
   </div>
 </template>
@@ -199,6 +206,7 @@ import AddressInput from '../components/AddressInput.vue'
 import AppIcon from '../components/AppIcon.vue'
 import PageHeader from '../components/PageHeader.vue'
 import QuotePaper from '../components/QuotePaper.vue'
+import TextReviewDialog from '../components/TextReviewDialog.vue'
 import { useConfirm } from '../composables/useConfirm'
 import { useStore } from '../composables/useStore'
 import { useToast } from '../composables/useToast'
@@ -219,6 +227,7 @@ const isEditing = computed(() => Boolean(route.params.id))
 const loading = ref(true)
 const saving = ref(false)
 const dirty = ref(false)
+const reviewOpen = ref(false)
 const tab = ref('form')
 const mode = ref('unit')
 const totalValue = ref('')
@@ -289,8 +298,36 @@ const comboOptions = computed(() => {
   return all.filter((client) => [client.name, client.nif, client.email].some((value) => normalizeText(value).includes(term))).slice(0, 6)
 })
 
+const reviewFields = computed(() => {
+  const fields = lines.value
+    .map((line, index) => ({ id: line.key, label: `Linha ${index + 1}`, text: line.description || '' }))
+    .filter((field) => field.text.trim())
+
+  if (form.notes.trim()) {
+    fields.push({ id: 'notes', label: 'Notas', text: form.notes })
+  }
+
+  return fields
+})
+
+const applyReview = (id, text) => {
+  if (id === 'notes') {
+    form.notes = text
+  } else {
+    const line = lines.value.find((item) => item.key === id)
+
+    if (line) {
+      line.description = text
+    }
+  }
+
+  dirty.value = true
+}
+
 const onNameInput = () => {
-  clientId.value = null
+  if (normalizeText(store.clientById(clientId.value)?.name) !== normalizeText(form.name)) {
+    clientId.value = null
+  }
   comboIndex.value = -1
   comboOpen.value = true
   errors.name = ''

@@ -14,11 +14,11 @@
           <div class="fgrid">
             <div class="full">
               <label for="company_name" class="l">Nome da empresa</label>
-              <input id="company_name" v-model="editForm.company_name" class="field" autocomplete="organization" />
+              <input id="company_name" v-model="editForm.company_name" v-tidy:name class="field" autocomplete="organization" />
             </div>
             <div>
               <label for="full_name" class="l">Nome do responsável</label>
-              <input id="full_name" v-model="editForm.full_name" class="field" autocomplete="name" />
+              <input id="full_name" v-model="editForm.full_name" v-tidy:name class="field" autocomplete="name" />
             </div>
             <div>
               <label for="nif" class="l">NIF</label>
