@@ -17,6 +17,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Falta o secret SUPABASE_URL ou SUPABASE_ANON_KEY (Settings > Secrets and variables > Actions > Repository secrets)."
+            exit 1
+          fi
           status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
             --retry 3 --retry-delay 10 --max-time 30 \
             -H "apikey: $SUPABASE_ANON_KEY" \

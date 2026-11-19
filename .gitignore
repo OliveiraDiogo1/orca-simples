@@ -29,3 +29,7 @@ lerna-debug.log*
 
 .DS_Store
 Thumbs.db
+
+.claude/
+prototipo/
+skills-lock.json
