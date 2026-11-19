@@ -151,7 +151,7 @@ test('formatSentences põe maiúscula no início das frases', () => {
   assert.equal(formatSentences('iPhone novo'), 'iPhone novo')
 })
 
-test('buildQuoteEmail monta o assunto e o texto, sem linhas vazias do perfil', () => {
+test('buildQuoteEmail monta o assunto e o texto', () => {
   const quote = { number: 7, client_name: 'João Silva', client_email: 'joao@exemplo.pt', client_address: 'Rua das Flores, 12' }
   const profile = { full_name: 'Manuel Silva', company_name: 'Silva Construções', phone: '', email: 'manuel@exemplo.pt' }
   const email = buildQuoteEmail({ quote, profile })
@@ -159,6 +159,6 @@ test('buildQuoteEmail monta o assunto e o texto, sem linhas vazias do perfil', (
   assert.equal(email.to, 'joao@exemplo.pt')
   assert.equal(email.subject, 'Envio de Orçamento ORC-0007 - Rua das Flores, 12')
   assert.ok(email.body.startsWith('Caro(a) João Silva,'))
-  assert.ok(email.body.endsWith('Manuel Silva\nSilva Construções\nmanuel@exemplo.pt'))
+  assert.ok(email.body.endsWith('Com os melhores cumprimentos,\nManuel Silva'))
   assert.equal(buildQuoteEmail({ quote: { ...quote, client_address: '  ' }, profile }).subject, 'Envio de Orçamento ORC-0007')
 })

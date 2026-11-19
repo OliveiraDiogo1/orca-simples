@@ -10,11 +10,7 @@ const BODY_TEMPLATE = [
   'Agradecemos a atenção dispensada e aguardamos o seu contacto.',
   '',
   'Com os melhores cumprimentos,',
-  '',
-  '{nome}',
-  '{empresa}',
-  '{telefone}',
-  '{email}'
+  '{nome}'
 ]
 
 const OUTLOOK_COMPOSE_URL = 'https://outlook.live.com/mail/0/deeplink/compose'
@@ -38,10 +34,7 @@ export const buildQuoteEmail = ({ quote, profile }) => {
     body: fillTemplate(BODY_TEMPLATE, {
       cliente: clean(quote.client_name),
       numero: number,
-      nome: clean(profile?.full_name),
-      empresa: clean(profile?.company_name),
-      telefone: clean(profile?.phone),
-      email: clean(profile?.email)
+      nome: clean(profile?.full_name)
     })
   }
 }
