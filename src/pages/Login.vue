@@ -1,98 +1,56 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center py-12">
-    <div class="w-full max-w-md">
-      <!-- Logo/Title -->
-      <div class="text-center mb-8">
-          <div class="flex items-center gap-3 justify-center mb-4">
-            <img src="/images/logo_app.png" alt="EstiMates" class="h-12" />
-            <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">EstiMates</span>
-          </div>
-        <p class="text-gray-600 dark:text-gray-400 mt-2">Faça Login na sua Conta</p>
-      </div>
+  <h1>Entrar</h1>
+  <p class="lead">Aceda à sua conta para gerir os orçamentos.</p>
 
-      <!-- Form -->
-      <div class="bg-white dark:bg-slate-800 rounded-lg shadow-lg dark:shadow-slate-900/30 p-8 border border-transparent dark:border-slate-700/50">
-        <form @submit.prevent="handleLogin" class="space-y-6">
-          <!-- Email -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Email
-            </label>
-            <input
-              v-model="email"
-              type="email"
-              placeholder="seu.email@example.com"
-              class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-slate-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
-              required
-            />
-          </div>
-
-          <!-- Password -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Palavra-passe
-            </label>
-            <input
-              v-model="password"
-              type="password"
-              placeholder="••••••••"
-              class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-slate-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
-              required
-            />
-          </div>
-
-          <!-- Error Message -->
-          <div v-if="error" class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg text-sm">
-            {{ error }}
-          </div>
-
-          <!-- Forgot Password -->
-          <div class="text-right">
-            <router-link to="/reset-password" class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
-              Esqueci-me da palavra-passe
-            </router-link>
-          </div>
-
-          <!-- Loading -->
-          <div v-if="loading" class="text-center text-blue-600 dark:text-blue-400">
-            <p>Entrando...</p>
-          </div>
-
-          <!-- Submit Button -->
-          <button
-            v-else
-            type="submit"
-            class="w-full bg-blue-600 text-white font-semibold py-2 rounded-lg hover:bg-blue-700 transition"
-          >
-            Entrar
-          </button>
-        </form>
-
-        <!-- Register Link -->
-        <p class="text-center text-gray-600 dark:text-gray-400 mt-6">
-          Ainda não tem conta?
-          <router-link to="/register" class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold">
-            Registe-se aqui
-          </router-link>
-        </p>
-      </div>
+  <form class="auth-form" novalidate @submit.prevent="handleLogin">
+    <div>
+      <label for="email" class="l">Email</label>
+      <input id="email" v-model.trim="email" type="email" class="field" placeholder="nome@empresa.pt" autocomplete="email" required />
     </div>
-  </div>
+
+    <div>
+      <div class="row-between">
+        <label for="password" class="l">Palavra-passe</label>
+        <router-link to="/reset-password" class="inline-link">Esqueceu-se?</router-link>
+      </div>
+      <input id="password" v-model="password" type="password" class="field" autocomplete="current-password" required />
+    </div>
+
+    <p v-if="error" class="alert error" role="alert">{{ error }}</p>
+
+    <button type="submit" class="btn primary lg block" :disabled="loading">
+      {{ loading ? 'A entrar...' : 'Entrar' }}
+    </button>
+  </form>
+
+  <p class="mt-4 text-center muted">
+    Ainda não tem conta?
+    <router-link to="/register" class="inline-link">Registe-se</router-link>
+  </p>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { supabase } from '../lib/supabase'
+import { getSafeRedirect } from '../utils/validation'
+
+const route = useRoute()
+const router = useRouter()
 
 const email = ref('')
 const password = ref('')
 const error = ref('')
 const loading = ref(false)
-const router = useRouter()
 
 const handleLogin = async () => {
   error.value = ''
+
+  if (!email.value || !password.value) {
+    error.value = 'Preencha o email e a palavra-passe.'
+    return
+  }
+
   loading.value = true
 
   try {
@@ -102,19 +60,21 @@ const handleLogin = async () => {
     })
 
     if (signInError) {
-      const msg = signInError.message?.toLowerCase() || ''
-      if (msg.includes('confirm') || msg.includes('not confirmed')) {
-        error.value = 'Email ainda não verificado. Introduza o código enviado.'
+      const message = signInError.message?.toLowerCase() || ''
+
+      if (message.includes('confirm')) {
         router.push({ name: 'VerifyEmail', query: { email: email.value } })
       } else {
-        error.value = 'Email ou palavra-passe inválidos'
+        error.value = 'Email ou palavra-passe inválidos.'
       }
+
       return
     }
 
-    router.push('/dashboard')
+    router.push(getSafeRedirect(route.query.redirect))
   } catch (err) {
-    error.value = 'Erro ao fazer login. Tente novamente.'
+    console.error('Erro ao iniciar sessão:', err)
+    error.value = 'Não foi possível iniciar sessão. Tente novamente.'
   } finally {
     loading.value = false
   }

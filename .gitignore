@@ -1,4 +1,9 @@
-# Logs
+node_modules
+dist
+dist-ssr
+coverage
+.cache/
+
 logs
 *.log
 npm-debug.log*
@@ -7,14 +12,11 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-.DS_Store
-dist
-dist-ssr
-coverage
+.env
+.env.local
+.env.*.local
 *.local
 
-# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -25,19 +27,5 @@ coverage
 .settings/
 *.sublime-workspace
 
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# Build output
-dist/
-.cache/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
 .DS_Store
 Thumbs.db

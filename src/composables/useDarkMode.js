@@ -1,38 +1,43 @@
 import { ref, watch } from 'vue'
 
-const isDark = ref(false)
+const STORAGE_KEY = 'theme'
 
-// Initialize from localStorage or system preference
-const stored = localStorage.getItem('theme')
-if (stored) {
-  isDark.value = stored === 'dark'
-} else {
-  isDark.value = window.matchMedia('(prefers-color-scheme: dark)').matches
-}
+const readInitialTheme = () => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
 
-// Apply class to <html>
-const applyTheme = () => {
-  if (isDark.value) {
-    document.documentElement.classList.add('dark')
-  } else {
-    document.documentElement.classList.remove('dark')
+    if (stored) {
+      return stored === 'dark'
+    }
+  } catch {
+    // localStorage indisponível: usa a preferência do sistema
   }
+
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-applyTheme()
+const isDark = ref(readInitialTheme())
 
-watch(isDark, () => {
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
-  applyTheme()
+const applyTheme = (dark) => {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+}
+
+applyTheme(isDark.value)
+
+watch(isDark, (dark) => {
+  applyTheme(dark)
+
+  try {
+    localStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light')
+  } catch {
+    // preferência não persistida
+  }
 })
 
-export function useDarkMode() {
+export const useDarkMode = () => {
   const toggleDark = () => {
     isDark.value = !isDark.value
   }
 
-  return {
-    isDark,
-    toggleDark
-  }
+  return { isDark, toggleDark }
 }

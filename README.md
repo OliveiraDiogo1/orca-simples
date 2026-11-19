@@ -1,225 +1,75 @@
-# 📊 Orça Simples - Gestor de Orçamentos
+# EstiMates
 
-Uma aplicação web intuitiva para criar e gerir orçamentos profissionais com facilidade.
+Aplicação web para criar e gerir orçamentos. Pensada para quem tem muitos orçamentos e clientes: listas com pesquisa, filtros, ordenação e paginação, painel com indicadores e gráficos, validade e IVA nos documentos, e exportação para PDF com o logótipo da empresa.
 
-## ✨ Características
+## Funcionalidades
 
-- **Autenticação Segura**: Registo e login com segurança
-- **Dashboard Intuitivo**: Visualize seus orçamentos rapidamente
-- **Criar Orçamentos**: Interface simples para criar orçamentos profissionais
-- **Armazenamento em Nuvem**: Todos os dados salvos no Supabase
-- **Logo da Empresa**: Adicione a logo da sua empresa aos orçamentos
-- **Gestão de Perfil**: Altere suas informações e palavra-passe
-- **Responsivo**: Funciona em desktop e dispositivos móveis
+- **Painel:** valor orçamentado e aprovado, taxa de aprovação e o que está por decidir, com comparação face ao período anterior. Evolução mensal, estado dos orçamentos, aprovação por escalão de valor, principais clientes e uma lista "Para tratar" (a expirar, expirados, aprovados por concluir, clientes inativos).
+- **Orçamentos:** separadores por estado, filtros por data, validade e valor, colunas ordenáveis, ações em massa (alterar estado, exportar, eliminar), exportação CSV e anulação das alterações.
+- **Documento:** número sequencial (ORC-0001), data de emissão, validade, subtotal, IVA (23%) e total. Pré-visualização em direto no editor e PDF para enviar.
+- **Clientes:** NIF, tipo (particular ou empresa), histórico de orçamentos e valor aprovado. O cliente novo escrito num orçamento fica guardado automaticamente.
+- **Teclado:** `Ctrl K` procura em tudo, `N` novo orçamento, `/` pesquisa na lista, `G` e depois `P`, `O` ou `C` navegam entre áreas, `?` mostra os atalhos.
 
-## 🚀 Início Rápido
+## Tecnologias
 
-### Pré-requisitos
+Vue 3 (Composition API), Vue Router, Vite, Supabase (autenticação, base de dados e armazenamento) e jsPDF. Estilos em CSS próprio, com tokens de design para tema claro e escuro (`src/style.css`). Os gráficos são SVG, sem bibliotecas.
 
-- Node.js 16+
-- npm ou yarn
+## Começar
 
-### 1. Instalação
+Requisitos: Node.js 18 ou superior.
 
 ```bash
-# Instale as dependências
 npm install
-```
-
-### 2. Configuração do Supabase
-
-#### Crie uma conta no Supabase
-
-1. Vá para [https://supabase.com](https://supabase.com)
-2. Clique em "Sign up"
-3. Crie um novo projeto
-
-#### Configure as tabelas
-
-Execute os seguintes comandos SQL no painel do Supabase (SQL Editor):
-
-```sql
--- Tabela de perfis de utilizadores
-create table user_profiles (
-  id uuid primary key references auth.users on delete cascade,
-  full_name text,
-  company_name text,
-  email text,
-  logo_url text,
-  created_at timestamp default now()
-);
-
--- Tabela de orçamentos
-create table orcamentos (
-  id uuid default uuid_generate_v4() primary key,
-  user_id uuid not null references auth.users on delete cascade,
-  client_name text not null,
-  client_email text,
-  client_phone text,
-  items jsonb not null,
-  notes text,
-  total decimal(10, 2) not null,
-  status text default 'pending',
-  created_at timestamp default now(),
-  updated_at timestamp default now()
-);
-
--- Criar bucket para logos
-insert into storage.buckets (id, name, public) values ('company-logos', 'company-logos', true);
-
--- Política de acesso para logos
-create policy "Users can upload their own logo"
-on storage.objects
-for insert
-with check (
-  bucket_id = 'company-logos' AND
-  auth.uid() = owner
-);
-
-create policy "Users can view their own logo"
-on storage.objects
-for select
-with check (
-  bucket_id = 'company-logos' AND
-  auth.uid() = owner
-);
-```
-
-#### Copie as credenciais
-
-1. Vá para "Settings" → "API"
-2. Copie a **Project URL** e a **Anon Key**
-3. Crie um arquivo `.env.local` na raiz do projeto:
-
-```env
-VITE_SUPABASE_URL=sua_project_url
-VITE_SUPABASE_ANON_KEY=sua_anon_key
-```
-
-### 3. Iniciar o servidor de desenvolvimento
-
-```bash
+cp .env.example .env.local
 npm run dev
 ```
 
-A aplicação estará disponível em `http://localhost:5173`
+A aplicação fica em <http://localhost:5173>.
 
-## 📁 Estrutura do Projeto
+### Variáveis de ambiente (`.env.local`)
 
-```
-orca-simples-pai/
-├── src/
-│   ├── components/       # Componentes reutilizáveis
-│   ├── pages/           # Páginas da aplicação
-│   │   ├── Home.vue     # Landing page
-│   │   ├── Login.vue    # Página de login
-│   │   ├── Register.vue # Página de registo
-│   │   ├── Dashboard.vue # Dashboard principal
-│   │   ├── Orcamentos.vue # Lista de orçamentos
-│   │   ├── NovoOrcamento.vue # Criar novo orçamento
-│   │   ├── VerOrcamento.vue  # Visualizar orçamento
-│   │   └── Perfil.vue   # Perfil do utilizador
-│   ├── router/          # Configuração de rotas
-│   ├── lib/             # Utilitários e configurações
-│   ├── App.vue          # Componente raiz
-│   ├── main.js          # Entrada da aplicação
-│   └── style.css        # Estilos globais
-├── public/              # Arquivos estáticos
-├── index.html           # HTML principal
-├── package.json         # Dependências do projeto
-├── vite.config.js       # Configuração do Vite
-├── tailwind.config.js   # Configuração do Tailwind CSS
-├── postcss.config.js    # Configuração do PostCSS
-└── .env.example         # Exemplo de variáveis de ambiente
-```
+| Variável | Descrição |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL do projeto Supabase |
+| `VITE_SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase |
+| `VITE_GEOAPIFY_KEY` | Opcional. Ativa as sugestões de morada. Restrinja a chave ao seu domínio no painel da Geoapify, porque fica visível no browser. |
 
-## 🔑 Funcionalidades Principais
+## Configurar o Supabase
 
-### 📝 Autenticação
-- **Registo**: Crie uma conta com email e palavra-passe
-- **Login**: Acesse sua conta
-- **Segurança**: Senhas armazenadas com segurança no Supabase
+1. Execute [supabase/schema.sql](supabase/schema.sql) no SQL Editor. O script pode ser repetido e **tem de ser executado também em bases de dados já existentes**: acrescenta os campos usados pela interface (número do orçamento, validade, data de decisão, NIF, ligação do orçamento ao cliente), preenche os orçamentos existentes e cria os gatilhos que mantêm o número sequencial e a data de decisão. Se faltar, a aplicação mostra um aviso a pedir a atualização.
+2. Em **Authentication → URL Configuration**, defina o **Site URL** (`http://localhost:5173` em desenvolvimento) e adicione `/**` do mesmo domínio aos **Redirect URLs**. O link de recuperação de palavra-passe abre `/update-password`.
+3. Se usar um fornecedor de email com *click tracking* (por exemplo SendGrid), desative-o para os emails de recuperação: reescreve os links e invalida o token.
 
-### 💼 Gestão de Perfil
-- **Informações Pessoais**: Atualize seu nome e empresa
-- **Logo da Empresa**: Faça upload da logo da sua empresa
-- **Segurança**: Altere sua palavra-passe
+## Scripts
 
-### 📊 Dashboard
-- **Resumo Rápido**: Veja estatísticas importantes
-- **Orçamentos Recentes**: Acesso rápido aos últimos orçamentos
-- **Ações Rápidas**: Crie novos orçamentos diretamente
+| Comando | Ação |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção em `dist/` |
+| `npm run preview` | Pré-visualização do build |
+| `npm test` | Testes unitários da lógica (executor nativo do Node) |
 
-### 📄 Orçamentos
-- **Criar**: Crie orçamentos profissionais com múltiplos itens
-- **Visualizar**: Veja os detalhes completos
-- **Gerir**: Atualize o status (Pendente, Aprovado, Rejeitado, Completado)
-- **Eliminar**: Remova orçamentos quando necessário
-- **Pesquisar**: Procure orçamentos por cliente ou status
+## Estrutura
 
-## 🛠️ Tecnologias Utilizadas
-
-- **Vue.js 3**: Framework JavaScript reativo
-- **Vite**: Ferramenta de build rápida
-- **Tailwind CSS**: Framework de CSS utilitário
-- **Supabase**: Backend como serviço (autenticação + base de dados)
-- **Vue Router**: Roteamento de aplicação única
-
-## 📱 Responsividade
-
-A aplicação é totalmente responsiva e funciona em:
-- Desktop (laptops e computadores)
-- Tablets
-- Dispositivos móveis
-
-## 🔒 Segurança
-
-- Autenticação segura com Supabase Auth
-- Senhas armazenadas com hash seguro
-- Proteção de rotas (redirecionamento automático para login)
-- CORS configurado
-- Dados armazenados na nuvem
-
-## 🚀 Deploy
-
-### Opção 1: Vercel (Recomendado)
-
-```bash
-# Instale o Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
+```text
+src/
+  components/   Interface partilhada (layout, tabelas, paleta de comandos, gráfico, documento)
+  composables/  Estado e lógica reutilizável (dados, filtros das listas, ações, atalhos, tema)
+  lib/          Cliente Supabase
+  pages/        Uma página por rota
+  router/       Rotas e proteção de acesso
+  services/     Geração do PDF (carregado apenas quando é usado)
+  utils/        Formatação, regras de orçamento e validade, análise do painel, validações
+  style.css     Tokens de design e classes de componentes
+supabase/       Esquema SQL
+tests/          Testes unitários
 ```
 
-### Opção 2: Netlify
+## Notas
 
-```bash
-# Instale o Netlify CLI
-npm i -g netlify-cli
+- Os dados são carregados uma vez e filtrados no browser, o que mantém as listas instantâneas. Para contas com vários milhares de orçamentos, o passo seguinte é passar a filtragem e a paginação para o servidor.
+- O IVA está fixo em 23% (`VAT_RATE` em `src/utils/orcamento.js`). Os valores guardados são sempre sem IVA.
 
-# Deploy
-netlify deploy
-```
+## Deploy
 
-## 📚 Próximas Melhorias
-
-- [ ] Geração de PDF dos orçamentos
-- [ ] Envio de orçamentos por email
-- [ ] Histórico de alterações
-- [ ] Integração com sistema de pagamentos
-- [ ] Modo escuro
-- [ ] Múltiplos idiomas
-- [ ] Relatórios e análises
-
-## 📞 Suporte
-
-Para dúvidas ou problemas, consulte a [documentação do Supabase](https://supabase.com/docs) ou [documentação do Vue.js](https://vuejs.org/).
-
-## 📄 Licença
-
-MIT License - sinta-se livre para usar este projeto
-
----
-
-Desenvolvido com ❤️ para gestão de orçamentos simples e intuitiva.
+O `vercel.json` encaminha todas as rotas para `index.html`. Defina as variáveis de ambiente no projeto e use `npm run build` como comando de build.

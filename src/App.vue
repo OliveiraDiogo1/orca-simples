@@ -1,24 +1,22 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-slate-900">
-    <router-view />
-  </div>
+  <AppLayout v-if="route.meta.layout === 'app'">
+    <router-view :key="route.fullPath" />
+  </AppLayout>
+  <AuthLayout v-else-if="route.meta.layout === 'auth'">
+    <router-view :key="route.fullPath" />
+  </AuthLayout>
+  <router-view v-else />
+
+  <ConfirmDialog />
+  <ToastHost />
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { supabase } from './lib/supabase'
+import { useRoute } from 'vue-router'
+import AppLayout from './components/AppLayout.vue'
+import AuthLayout from './components/AuthLayout.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
+import ToastHost from './components/ToastHost.vue'
 
-const router = useRouter()
-
-onMounted(async () => {
-  // Verificar se o utilizador já está autenticado
-  const { data: { user } } = await supabase.auth.getUser()
-  
-  if (user && router.currentRoute.value.path === '/') {
-    router.push('/dashboard')
-  } else if (!user && router.currentRoute.value.path === '/dashboard') {
-    router.push('/login')
-  }
-})
+const route = useRoute()
 </script>

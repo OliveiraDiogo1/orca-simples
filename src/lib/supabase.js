@@ -4,7 +4,12 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('Variáveis de ambiente do Supabase não configuradas!')
+  throw new Error('Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no ficheiro .env.local.')
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+export const getCurrentUserId = async () => {
+  const { data: { session } } = await supabase.auth.getSession()
+  return session?.user?.id ?? null
+}

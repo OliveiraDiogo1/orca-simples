@@ -1,332 +1,241 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-slate-900">
-    <!-- Navbar -->
-    <Navbar
-      :currentUser="currentUser"
-      :displayName="displayName"
-      activePage="clientes"
-      @logout="handleLogout"
-      @settings="handleSettings"
-    />
+  <div>
+    <PageHeader title="Clientes" :subtitle="subtitle">
+      <template #actions>
+        <button type="button" class="btn primary" @click="clientForm.show()">
+          <AppIcon name="plus" />
+          <span class="lbl">Novo cliente</span>
+        </button>
+      </template>
+    </PageHeader>
 
-    <!-- Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 overflow-hidden">
-      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6 sm:mb-8">Clientes</h1>
-
-      <div class="grid lg:grid-cols-4 gap-6 lg:gap-8">
-        <!-- Form -->
-        <div class="lg:col-span-1 min-w-0">
-          <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-6 border border-transparent dark:border-slate-700/50">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Novo Cliente</h2>
-            <form @submit.prevent="handleSave" class="space-y-4">
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Nome *</label>
-                <input v-model="form.name" type="text" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" required />
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
-                <input v-model="form.email" type="email" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" />
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Telefone</label>
-                <input v-model="form.phone" type="tel" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" />
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Morada</label>
-                <div class="relative">
-                  <input
-                    v-model="form.address"
-                    type="text"
-                    class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
-                    @input="onAddressInput(form.address)"
-                    @focus="onAddressInput(form.address)"
-                    @blur="hideAddressSuggestions"
-                    placeholder="Rua, número"
-                  />
-                  <div
-                    v-if="addressSuggestions.length || addressLoading"
-                    class="absolute z-20 mt-1 w-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg dark:shadow-slate-900/50 max-h-56 overflow-auto"
-                  >
-                    <div v-if="addressLoading" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">A procurar...</div>
-                    <button
-                      v-for="s in addressSuggestions"
-                      :key="s.label"
-                      type="button"
-                      class="w-full text-left px-4 py-2 hover:bg-gray-50 dark:hover:bg-slate-700 text-sm"
-                      @mousedown.prevent="selectAddress(s)"
-                    >
-                      <div class="font-medium text-gray-900 dark:text-white">{{ s.label }}</div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400 flex gap-1">
-                        <span v-if="s.postal">{{ s.postal }}</span>
-                        <span v-if="s.locality">• {{ s.locality }}</span>
-                      </div>
-                    </button>
-                    <div v-if="!addressLoading && addressSuggestions.length === 0" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">Nenhuma sugestão.</div>
-                  </div>
-                </div>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Código Postal</label>
-                <input v-model="form.postal_code" type="text" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" />
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Localidade</label>
-                <input v-model="form.locality" type="text" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white" placeholder="Cidade / Localidade" />
-              </div>
-              <button type="submit" class="w-full px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Guardar</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- List -->
-        <div class="lg:col-span-3 min-w-0">
-          <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-4 sm:p-6 border border-transparent dark:border-slate-700/50">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Lista de Clientes</h2>
-              <button @click="loadClientes" class="px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm border border-gray-300 dark:border-slate-600 rounded hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-300">Atualizar</button>
-            </div>
-            <div v-if="loading" class="text-gray-500 dark:text-gray-400">Carregando...</div>
-            <div v-else class="overflow-x-auto -mx-4 sm:mx-0">
-              <div class="inline-block min-w-full align-middle">
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
-                  <thead class="bg-gray-100 dark:bg-slate-700/50">
-                    <tr>
-                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Nome</th>
-                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Email</th>
-                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Telefone</th>
-                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Morada</th>
-                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">C. Postal</th>
-                      <th class="text-left py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Localidade</th>
-                      <th class="text-right py-2 px-2 sm:px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody class="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
-                    <tr v-for="c in clientes" :key="c.id" class="hover:bg-gray-50 dark:hover:bg-slate-700/50">
-                      <td class="py-2 px-2 sm:px-3 text-xs text-gray-900 dark:text-gray-200 whitespace-nowrap">{{ c.name }}</td>
-                      <td class="py-2 px-2 sm:px-3 text-xs text-gray-900 dark:text-gray-200 whitespace-nowrap">
-                        <div class="max-w-[120px] sm:max-w-none truncate">{{ c.email }}</div>
-                      </td>
-                      <td class="py-2 px-2 sm:px-3 text-xs text-gray-900 dark:text-gray-200 whitespace-nowrap">{{ c.phone }}</td>
-                      <td class="py-2 px-2 sm:px-3 text-xs text-gray-900 dark:text-gray-200">
-                        <div class="max-w-[150px] sm:max-w-[200px] truncate">{{ c.address }}</div>
-                      </td>
-                      <td class="py-2 px-2 sm:px-3 text-xs text-gray-900 dark:text-gray-200 whitespace-nowrap">{{ c.postal_code }}</td>
-                      <td class="py-2 px-2 sm:px-3 text-xs text-gray-900 dark:text-gray-200 whitespace-nowrap">
-                        <div class="max-w-[100px] truncate">{{ c.locality }}</div>
-                      </td>
-                      <td class="py-2 px-2 sm:px-3 text-right whitespace-nowrap">
-                        <button @click="startEdit(c)" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 mr-1 text-xs">Editar</button>
-                        <button @click="remove(c.id)" class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-xs">Eliminar</button>
-                      </td>
-                    </tr>
-                    <tr v-if="clientes.length === 0">
-                      <td colspan="7" class="py-4 text-center text-gray-500 dark:text-gray-400 text-xs sm:text-sm">Nenhum cliente encontrado.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div class="toolbar">
+      <div class="search">
+        <AppIcon name="search" />
+        <label class="sr-only" for="c-search">Procurar clientes</label>
+        <input id="c-search" v-model="search" class="field" type="search" placeholder="Nome, email, telefone ou NIF" autocomplete="off" data-search />
+        <kbd>/</kbd>
       </div>
+      <label class="sr-only" for="c-city">Localidade</label>
+      <select id="c-city" class="field" :value="clientFilters.city" @change="setFilter('city', $event.target.value)">
+        <option value="">Todas as localidades</option>
+        <option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
+      </select>
+      <label class="sr-only" for="c-activity">Atividade</label>
+      <select id="c-activity" class="field" :value="clientFilters.activity" @change="setFilter('activity', $event.target.value)">
+        <option value="">Qualquer atividade</option>
+        <option value="active">Com orçamentos nos últimos 6 meses</option>
+        <option value="inactive">Sem orçamentos há 6 meses</option>
+        <option value="none">Sem orçamentos</option>
+      </select>
+      <span class="grow"></span>
+      <button type="button" class="btn icon quiet hide-sm" :aria-pressed="compact" aria-label="Linhas compactas" title="Linhas compactas" @click="compact = !compact">
+        <AppIcon name="rows" />
+      </button>
+    </div>
+
+    <div v-if="chips.length" class="chips">
+      <span v-for="chip in chips" :key="chip.key" class="chip">
+        {{ chip.label }}
+        <button type="button" :aria-label="`Remover filtro ${chip.label}`" @click="chip.clear()"><AppIcon name="x" size="i i-xs" /></button>
+      </span>
+      <button type="button" class="btn sm quiet" @click="clearFilters">Limpar filtros</button>
+    </div>
+
+    <div class="box">
+      <div v-if="!loaded && loading" class="loading-rows" aria-busy="true">
+        <div v-for="n in 6" :key="n" class="skeleton" style="height: 36px"></div>
+      </div>
+
+      <EmptyState v-else-if="loaded && clients.length === 0" title="Ainda não tem clientes" description="Guarde os dados uma vez e reutilize-os nos orçamentos.">
+        <button type="button" class="btn primary" @click="clientForm.show()">Adicionar o primeiro cliente</button>
+      </EmptyState>
+
+      <EmptyState v-else-if="loaded && rows.length === 0" title="Nenhum cliente corresponde aos filtros" description="Altere a pesquisa ou limpe os filtros.">
+        <button type="button" class="btn" @click="clearFilters">Limpar filtros</button>
+      </EmptyState>
+
+      <template v-else-if="loaded">
+        <div class="table-scroll">
+          <table class="t">
+            <thead>
+              <tr>
+                <SortTh label="Nome" sort-key="name" :sort="clientFilters.sort" @sort="sort($event)" />
+                <th scope="col" class="hide-sm">Contacto</th>
+                <SortTh label="Localidade" sort-key="city" :sort="clientFilters.sort" cls="hide-md" @sort="sort($event)" />
+                <SortTh label="Orçamentos" sort-key="count" :sort="clientFilters.sort" cls="r hide-sm" @sort="sort($event, true)" />
+                <SortTh label="Valor aprovado" sort-key="value" :sort="clientFilters.sort" cls="r" @sort="sort($event, true)" />
+                <SortTh label="Último" sort-key="last" :sort="clientFilters.sort" cls="hide-md" @sort="sort($event, true)" />
+                <th class="w-act" scope="col"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in pageRows" :key="row.client.id" class="clickable" @click="router.push(`/clientes/${row.client.id}`)">
+                <td><div class="ellipsis strong">{{ row.client.name }}</div></td>
+                <td class="hide-sm"><div class="ellipsis contact">{{ row.client.email || row.client.phone || '—' }}</div></td>
+                <td class="hide-md">{{ row.client.locality }}</td>
+                <td class="r num hide-sm">{{ row.count }}</td>
+                <td class="r num">{{ formatCurrency(row.wonValue) }}</td>
+                <td class="num hide-md">
+                  <span v-if="row.last" :class="{ muted: ageDays({ date: row.last }) > 180 }">{{ formatDate(row.last) }}</span>
+                  <span v-else class="muted">Sem orçamentos</span>
+                </td>
+                <td class="w-act" @click.stop>
+                  <span class="row-actions">
+                    <button type="button" class="btn icon sm quiet opt" :aria-label="`Novo orçamento para ${row.client.name}`" title="Novo orçamento" @click="actions.newQuote(row.client.id)">
+                      <AppIcon name="plus" />
+                    </button>
+                    <RowMenu :items="menuFor(row.client)" :label="`Mais ações para ${row.client.name}`" />
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <PaginationBar :total="rows.length" :page="page" :size="clientFilters.size" @update:page="clientFilters.page = $event" @update:size="setSize" />
+      </template>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { supabase } from '../lib/supabase'
-import { useUser } from '../composables/useUser'
-import Navbar from '../components/Navbar.vue'
+import AppIcon from '../components/AppIcon.vue'
+import EmptyState from '../components/EmptyState.vue'
+import PageHeader from '../components/PageHeader.vue'
+import PaginationBar from '../components/PaginationBar.vue'
+import RowMenu from '../components/RowMenu.vue'
+import SortTh from '../components/SortTh.vue'
+import { useClientActions } from '../composables/useClientActions'
+import { clientFilters, compact, resetClientFilters, sortBy } from '../composables/useListState'
+import { useClientForm } from '../composables/useOverlays'
+import { useStore } from '../composables/useStore'
+import { formatCurrency, formatDate, formatPlural } from '../utils/format'
+import { ageDays, isWon } from '../utils/orcamento'
+import { normalizeText } from '../utils/text'
 
 const router = useRouter()
-const { currentUser, userProfile, displayName, loadUserProfile, clearUser } = useUser()
-const loading = ref(false)
-const clientes = ref([])
-const editingId = ref(null)
-const addressSuggestions = ref([])
-const addressLoading = ref(false)
-let addressTimer
+const actions = useClientActions()
+const clientForm = useClientForm()
+const { clients, loaded, loading, quotesByClient } = useStore()
 
-const form = ref({
-  name: '',
-  email: '',
-  phone: '',
-  address: '',
-  postal_code: '',
-  locality: ''
+const search = ref(clientFilters.search)
+let searchTimer = null
+
+const stats = computed(() => clients.value.map((client) => {
+  const own = quotesByClient.value.get(client.id) || []
+  return {
+    client,
+    count: own.length,
+    wonValue: own.filter(isWon).reduce((sum, quote) => sum + quote.total, 0),
+    last: own[0]?.date || null
+  }
+}))
+
+const cities = computed(() => [...new Set(clients.value.map((client) => client.locality).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')))
+
+const SORTERS = {
+  name: (row) => row.client.name,
+  city: (row) => row.client.locality || '',
+  count: (row) => row.count,
+  value: (row) => row.wonValue,
+  last: (row) => (row.last ? row.last.getTime() : 0)
+}
+
+const rows = computed(() => {
+  const filters = clientFilters
+  const term = normalizeText(filters.search.trim())
+  const now = Date.now()
+  const { key, dir } = filters.sort
+  const read = SORTERS[key]
+
+  return stats.value
+    .filter(({ client, last }) => {
+      if (term && ![client.name, client.email, client.phone, client.nif].some((value) => normalizeText(value).includes(term))) {
+        return false
+      }
+
+      if (filters.city && client.locality !== filters.city) {
+        return false
+      }
+
+      const idle = last ? Math.floor((now - last.getTime()) / 86400000) : null
+
+      if (filters.activity === 'active' && !(idle !== null && idle <= 180)) { return false }
+      if (filters.activity === 'inactive' && !(idle !== null && idle > 180)) { return false }
+      if (filters.activity === 'none' && last) { return false }
+
+      return true
+    })
+    .sort((a, b) => {
+      const x = read(a)
+      const y = read(b)
+      return (typeof x === 'string' ? x.localeCompare(y, 'pt') : x - y) * dir
+    })
 })
 
-const handleLogout = async () => {
-  await supabase.auth.signOut()
-  clearUser()
-  router.push('/')
-}
+const pages = computed(() => Math.max(1, Math.ceil(rows.value.length / clientFilters.size)))
+const page = computed(() => Math.min(clientFilters.page, pages.value))
+const pageRows = computed(() => rows.value.slice((page.value - 1) * clientFilters.size, page.value * clientFilters.size))
 
-const handleSettings = () => {
-  router.push('/perfil')
-}
-
-const initializeUser = async () => {
-  const { user } = await loadUserProfile()
-  if (!user) {
-    router.push('/login')
-  }
-}
-
-const loadClientes = async () => {
-  loading.value = true
-  try {
-    const { data: { user } } = await supabase.auth.getUser()
-    const { data, error } = await supabase
-      .from('clientes')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-    if (error) throw error
-    clientes.value = data || []
-  } catch (err) {
-    console.error('Erro ao carregar clientes:', err)
-    alert('Erro ao carregar clientes')
-  } finally {
-    loading.value = false
-  }
-}
-
-const handleSave = async () => {
-  loading.value = true
-  try {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-
-    if (editingId.value) {
-      const { error } = await supabase
-        .from('clientes')
-        .update({
-          name: form.value.name,
-          email: form.value.email,
-          phone: form.value.phone,
-          address: form.value.address,
-          postal_code: form.value.postal_code,
-          locality: form.value.locality
-        })
-        .eq('id', editingId.value)
-        .eq('user_id', user.id)
-      if (error) throw error
-    } else {
-      const { error } = await supabase
-        .from('clientes')
-        .insert({
-          user_id: user.id,
-          name: form.value.name,
-          email: form.value.email,
-          phone: form.value.phone,
-          address: form.value.address,
-          postal_code: form.value.postal_code,
-          locality: form.value.locality
-        })
-      if (error) throw error
-    }
-
-    form.value = { name: '', email: '', phone: '', address: '', postal_code: '', locality: '' }
-    editingId.value = null
-    await loadClientes()
-  } catch (err) {
-    console.error('Erro ao guardar cliente:', err)
-    alert('Erro ao guardar cliente')
-  } finally {
-    loading.value = false
-  }
-}
-
-const startEdit = (c) => {
-  editingId.value = c.id
-  form.value = {
-    name: c.name || '',
-    email: c.email || '',
-    phone: c.phone || '',
-    address: c.address || '',
-    postal_code: c.postal_code || '',
-    locality: c.locality || ''
-  }
-}
-
-const onAddressInput = (text) => {
-  clearTimeout(addressTimer)
-  addressTimer = setTimeout(() => fetchAddressSuggestions(text), 250)
-}
-
-const hideAddressSuggestions = () => {
-  setTimeout(() => { addressSuggestions.value = [] }, 150)
-}
-
-const fetchAddressSuggestions = async (text) => {
-  if (!text || text.length < 3) {
-    addressSuggestions.value = []
-    return
-  }
-  const apiKey = import.meta.env.VITE_GEOAPIFY_KEY
-  if (!apiKey) {
-    console.warn('VITE_GEOAPIFY_KEY em falta para sugestões de morada')
-    return
+const subtitle = computed(() => {
+  if (!loaded.value) {
+    return ''
   }
 
-  addressLoading.value = true
-  try {
-    const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(text)}&filter=countrycode:pt&limit=5&apiKey=${apiKey}`
-    const res = await fetch(url)
-    const data = await res.json()
-    addressSuggestions.value = (data.features || []).map(f => {
-      const p = f.properties || {}
-      const street = [p.street || p.road || p.residential || p.name].filter(Boolean)[0] || ''
-      const house = p.housenumber || ''
-      const streetLine = [street, house].filter(Boolean).join(' ').trim()
-      const city = p.city || p.town || p.village || p.hamlet || p.suburb || ''
-      const country = p.country || ''
-      return {
-        label: streetLine || p.formatted || '',
-        postal: p.postcode || p.postal_code || '',
-        locality: [city, country].filter(Boolean).join(', ')
-      }
-    }).filter(s => s.label)
-  } catch (err) {
-    console.error('Erro a obter sugestões de morada:', err)
-  } finally {
-    addressLoading.value = false
-  }
+  const total = formatPlural(clients.value.length, 'cliente', 'clientes')
+  return rows.value.length === clients.value.length ? total : `${rows.value.length} de ${total}`
+})
+
+const activityLabels = {
+  active: 'Com orçamentos nos últimos 6 meses',
+  inactive: 'Sem orçamentos há 6 meses',
+  none: 'Sem orçamentos'
 }
 
-const selectAddress = (s) => {
-  form.value.address = s.label
-  if (s.postal) {
-    form.value.postal_code = s.postal
-  }
-  if (s.locality) {
-    form.value.locality = s.locality
-  }
-  addressSuggestions.value = []
+const chips = computed(() => {
+  const list = []
+  const filters = clientFilters
+
+  if (filters.search) { list.push({ key: 'search', label: `Contém “${filters.search}”`, clear: () => { search.value = ''; setFilter('search', '') } }) }
+  if (filters.city) { list.push({ key: 'city', label: filters.city, clear: () => setFilter('city', '') }) }
+  if (filters.activity) { list.push({ key: 'activity', label: activityLabels[filters.activity], clear: () => setFilter('activity', '') }) }
+
+  return list
+})
+
+const setFilter = (key, value) => {
+  clientFilters[key] = value
+  clientFilters.page = 1
 }
 
-const remove = async (id) => {
-  if (!confirm('Deseja eliminar este cliente?')) return
-  try {
-    const { data: { user } } = await supabase.auth.getUser()
-    const { error } = await supabase
-      .from('clientes')
-      .delete()
-      .eq('id', id)
-      .eq('user_id', user.id)
-    if (error) throw error
-    await loadClientes()
-  } catch (err) {
-    console.error('Erro ao eliminar cliente:', err)
-    alert('Erro ao eliminar cliente')
-  }
+const clearFilters = () => {
+  search.value = ''
+  resetClientFilters({ sort: clientFilters.sort, size: clientFilters.size })
 }
 
-onMounted(async () => {
-  await initializeUser()
-  await loadClientes()
+const sort = (key, numeric = false) => sortBy(clientFilters, key, numeric)
+
+const setSize = (size) => {
+  clientFilters.size = size
+  clientFilters.page = 1
+}
+
+const menuFor = (client) => [
+  { icon: 'users', label: 'Abrir', run: () => router.push(`/clientes/${client.id}`) },
+  { icon: 'plus', label: 'Novo orçamento', run: () => actions.newQuote(client.id) },
+  { icon: 'pencil', label: 'Editar', run: () => actions.edit(client.id) },
+  '-',
+  { icon: 'trash', label: 'Eliminar', danger: true, run: () => actions.remove(client) }
+]
+
+watch(search, (value) => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => setFilter('search', value), 150)
+})
+
+onMounted(() => {
+  search.value = clientFilters.search
 })
 </script>

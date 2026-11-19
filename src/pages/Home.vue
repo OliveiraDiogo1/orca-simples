@@ -1,82 +1,92 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800 flex flex-col">
-    <!-- Navbar -->
-    <nav class="bg-white dark:bg-slate-800 shadow-sm dark:shadow-slate-900/30 border-b border-transparent dark:border-slate-700/50">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-        <div class="flex items-center">
-          <img src="/images/logo_app.png" alt="EstiMates" class="h-10" />
-          <span class="text-xl font-bold text-blue-600 dark:text-blue-400">EstiMates</span>
-        </div>
-        <div class="flex gap-4">
-          <router-link to="/login" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">
-            Login
-          </router-link>
-          <router-link to="/register" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            Registe-se
-          </router-link>
-        </div>
-      </div>
-    </nav>
+  <div>
+    <header class="land-head">
+      <BrandLogo />
+      <nav class="row" aria-label="Conta">
+        <button type="button" class="btn icon quiet" :aria-label="isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'" @click="toggleDark">
+          <AppIcon :name="isDark ? 'sun' : 'moon'" />
+        </button>
+        <router-link to="/login" class="btn quiet">Entrar</router-link>
+        <router-link to="/register" class="btn primary">Registar</router-link>
+      </nav>
+    </header>
 
-    <!-- Hero Section -->
-    <div class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-      <div class="text-center">
-        <h2 class="text-5xl font-bold text-gray-900 dark:text-white mb-6">
-          Crie Orçamentos de Forma Simples e Rápida
-        </h2>
-        <p class="text-xl text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto">
-          A aplicação intuitiva que permite ao seu negócio gerenciar orçamentos com apenas alguns cliques.
-        </p>
-        <router-link
-          to="/register"
-          class="inline-block px-8 py-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
-        >
-          Começar Agora
-        </router-link>
-      </div>
-
-      <!-- Features Preview -->
-      <div class="mt-20 grid md:grid-cols-3 gap-8">
-        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-8 hover:shadow-lg transition border border-transparent dark:border-slate-700/50">
-          <div class="text-4xl mb-4">📝</div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Crie Orçamentos</h3>
-          <p class="text-gray-600 dark:text-gray-400">Crie e customize orçamentos profissionais em poucos segundos.</p>
+    <main>
+      <section class="land-hero">
+        <div>
+          <h1>Orçamentos prontos a enviar, sem folhas de cálculo.</h1>
+          <p>Crie o orçamento, guarde os seus clientes e exporte um PDF com o logótipo da sua empresa. Veja o que está pendente, o que vai expirar e o que foi aprovado.</p>
+          <div class="row">
+            <router-link to="/register" class="btn primary lg">Começar agora</router-link>
+            <router-link to="/login" class="btn lg">Já tenho conta</router-link>
+          </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-8 hover:shadow-lg transition border border-transparent dark:border-slate-700/50">
-          <div class="text-4xl mb-4">💾</div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Armazene em Cloud</h3>
-          <p class="text-gray-600 dark:text-gray-400">Todos os seus orçamentos guardados em Cloud, acessíveis em qualquer lugar.</p>
+        <div class="box land-sample" aria-hidden="true">
+          <div class="row-between">
+            <div>
+              <div class="muted">Orçamento ORC-0042</div>
+              <b>Para: Maria Santos</b>
+            </div>
+            <span class="st approved">Aprovado</span>
+          </div>
+          <table>
+            <tbody>
+              <tr v-for="row in sampleRows" :key="row.description">
+                <td>{{ row.description }}</td>
+                <td class="text-right muted">{{ row.quantity }}</td>
+                <td class="text-right num">{{ row.total }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="row-between mt-3">
+            <span class="muted">Total com IVA</span>
+            <strong class="num" style="font-size: 22px">1303,80 €</strong>
+          </div>
         </div>
+      </section>
 
-        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md dark:shadow-slate-900/30 p-8 hover:shadow-lg transition border border-transparent dark:border-slate-700/50">
-          <div class="text-4xl mb-4">🏢</div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">O Seu Logo</h3>
-          <p class="text-gray-600 dark:text-gray-400">Adicione o logo da sua empresa aos orçamentos automaticamente.</p>
-        </div>
-      </div>
-    </div>
+      <section class="land-features" aria-label="Funcionalidades">
+        <article v-for="feature in features" :key="feature.title" class="box">
+          <span class="land-icon"><AppIcon :name="feature.icon" /></span>
+          <h2>{{ feature.title }}</h2>
+          <p>{{ feature.text }}</p>
+        </article>
+      </section>
+    </main>
 
-    <!-- Footer -->
-    <footer class="bg-gray-800 dark:bg-slate-950 text-white py-8 mt-auto">
-      <div class="max-w-7xl mx-auto px-4 text-center">
-        <p class="text-gray-300 dark:text-gray-400">&copy; 2025 Diogo Oliveira. Todos os direitos reservados.</p>
-      </div>
-    </footer>
+    <footer class="land-foot">&copy; {{ year }} Diogo Oliveira. Todos os direitos reservados.</footer>
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { supabase } from '../lib/supabase'
+import AppIcon from '../components/AppIcon.vue'
+import BrandLogo from '../components/BrandLogo.vue'
+import { useDarkMode } from '../composables/useDarkMode'
 
-const router = useRouter()
+const { isDark, toggleDark } = useDarkMode()
+const year = new Date().getFullYear()
 
-onMounted(async () => {
-  const { data: { user } } = await supabase.auth.getUser()
-  if (user) {
-    router.push('/dashboard')
+const sampleRows = [
+  { description: 'Pintura de interiores', quantity: '1 ×', total: '850,00 €' },
+  { description: 'Material e transporte', quantity: '1 ×', total: '210,00 €' }
+]
+
+const features = [
+  {
+    icon: 'doc',
+    title: 'Orçamentos sempre à vista',
+    text: 'Estados, validade e valores numa lista que se pesquisa, filtra e ordena. Veja de imediato o que precisa de resposta.'
+  },
+  {
+    icon: 'users',
+    title: 'Clientes guardados',
+    text: 'Registe os dados uma vez e reutilize-os. Consulte todos os orçamentos e o valor aprovado de cada cliente.'
+  },
+  {
+    icon: 'download',
+    title: 'PDF com a sua marca',
+    text: 'O logótipo, o NIF e os dados da empresa aparecem no documento, com o IVA discriminado e pronto a enviar.'
   }
-})
+]
 </script>
